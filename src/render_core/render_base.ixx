@@ -9,10 +9,6 @@ using ImGuiFun = std::function<void()>;
 class RenderBase {
     public:
         explicit RenderBase(core::frontend::BaseWindow*);
-        RenderBase(RenderBase&&) = delete;
-        auto operator=(RenderBase&&) -> RenderBase& = delete;
-        RenderBase(const RenderBase&) = delete;
-        auto operator=(const RenderBase&) -> RenderBase& = delete;
         virtual auto getGraphics() -> Graphic* = 0;
         [[nodiscard]] auto getShaderNotify() const -> ShaderNotify& { return *m_shader_notify; };
 
