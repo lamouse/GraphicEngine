@@ -75,7 +75,7 @@ namespace render::vulkan {
         if (!vkCreateXlibSurfaceKHR ||
             vkCreateXlibSurfaceKHR(instance, &xlib_ci, nullptr, &unsafe_surface) != VK_SUCCESS) {
             LOG_ERROR(LOG_MODULE, "Failed to initialize Xlib surface");
-            throw VulkanException(VK_ERROR_INITIALIZATION_FAILED);
+            throw VulkanException(vk::Result::eErrorInitializationFailed);
         }
     }
     if (wsi.type == core::frontend::WindowSystemType::Wayland) {
@@ -89,7 +89,7 @@ namespace render::vulkan {
             vkCreateWaylandSurfaceKHR(instance, &wayland_ci, nullptr, &unsafe_surface) !=
                 VK_SUCCESS) {
             LOG_ERROR(LOG_MODULE, "Failed to initialize Wayland surface");
-            throw VulkanException(VK_ERROR_INITIALIZATION_FAILED);
+            throw VulkanException(vk::Result::eErrorInitializationFailed);
         }
     }
 #endif
