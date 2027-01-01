@@ -22,6 +22,7 @@ class RendererVulkan final : public RenderBase {
 
     private:
         Instance instance;
+        DebugUtilsMessenger debug_messenger;
         VulkanGraphics m_vulkan_graphics;
 };
 }  // namespace render::vulkan

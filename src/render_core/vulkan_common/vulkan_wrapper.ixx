@@ -209,6 +209,7 @@ inline void check(vk::Result result) {
 
 using DebugUtilsMessenger = wrapper::Handle<vk::DebugUtilsMessengerEXT, vk::Instance>;
 using DebugReportCallback = wrapper::Handle<vk::DebugReportCallbackEXT, vk::Instance>;
+using SurfaceKHR = wrapper::Handle<vk::SurfaceKHR, vk::Instance>;
 
 class Instance : public wrapper::Handle<vk::Instance, wrapper::NoOwner> {
         using Handle<vk::Instance, wrapper::NoOwner>::Handle;

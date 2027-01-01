@@ -6,9 +6,11 @@ import render.vulkan.common;
 constexpr auto LOG_MODULE = common::logger::Module::RenderVulkan;
 
 namespace render::vulkan {
+// TODO add setting
 RendererVulkan::RendererVulkan(core::frontend::BaseWindow* window) try
     : RenderBase(window),
-      instance(createInstance(vk::ApiVersion13, window->getWindowSystemInfo().type, true)) {
+      instance(createInstance(vk::ApiVersion13, window->getWindowSystemInfo().type, true)),
+      debug_messenger(true ? createDebugMessenger(*instance) : DebugUtilsMessenger{}) {
 } catch (const std::exception& e) {
     LOG_ERROR(LOG_MODULE, "RendererVulkan constructor failed: {}", e.what());
     throw;
