@@ -1,4 +1,4 @@
-export module render_core:framebuffer_config;
+export module render:framebuffer_config;
 import common.types;
 import common;
 import std;

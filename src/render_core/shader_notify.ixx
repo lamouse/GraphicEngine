@@ -1,8 +1,9 @@
-export module render_core:shader_notify;
+export module render:shader_notify;
 import std;
 export namespace render {
 class ShaderNotify {
     public:
+        ShaderNotify() = default;
         [[nodiscard]] auto ShadersBuilding() noexcept -> int;
 
         void MarkShaderComplete() noexcept { ++num_complete; }

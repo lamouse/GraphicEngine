@@ -1,5 +1,5 @@
 module;
-module render_core;
+module render;
 import :framebuffer_config;
 namespace render {
 auto NormalizeCrop(const FramebufferConfig& framebuffer, u32 texture_width, u32 texture_height)

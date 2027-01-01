@@ -1,4 +1,4 @@
-export module render_core:graphic;
+export module render:graphic;
 export namespace render {
 class Graphic {
     public:

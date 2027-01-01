@@ -2,6 +2,7 @@ set(LIB_NAME render_core)
 add_library(${LIB_NAME} STATIC
     shader_notify.cpp
     framebuffer_config.cpp
+    render_base.cpp
 )
 
 target_sources(${LIB_NAME} PUBLIC

@@ -1,6 +1,6 @@
 module;
 
-module render_core;
+module render;
 import :shader_notify;
 import std;
 namespace {

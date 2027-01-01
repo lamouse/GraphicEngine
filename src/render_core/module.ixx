@@ -1,4 +1,4 @@
-export module render_core;
+export module render;
 
 export import :render_base;
 export import :graphic;
