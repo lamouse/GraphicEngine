@@ -14,4 +14,4 @@ auto get_window_info(SDL_Window* window) -> core::frontend::BaseWindow::WindowSy
 auto FromSDLKeyModifier(SDL_Keymod sdlMod) -> core::input::NativeKeyboard::Modifiers;
 
 auto FromSDLKeycode(SDL_Keycode code) -> core::input::NativeKeyboard::Keys;
-}
+}  // namespace graphics

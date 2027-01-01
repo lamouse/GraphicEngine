@@ -1,0 +1,23 @@
+module;
+
+module graphics.app;
+import std;
+import core.input;
+import graphics;
+namespace graphics {
+App::App() {
+    m_input_system = std::make_shared<core::input::InputSystem>();
+
+    m_sdl_window = std::make_unique<SDLWindow>(m_input_system, 1920, 1080, "graphics");
+
+}
+
+void App::run(){
+
+    while (!m_sdl_window->shouldClose()) {
+        m_sdl_window->pullEvents();
+    }
+}
+
+App::~App() = default;
+}  // namespace graphics

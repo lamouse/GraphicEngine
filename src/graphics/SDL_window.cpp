@@ -12,7 +12,6 @@ import :SDL_window;
 import :SDL_common;
 import std;
 
-
 namespace {
 
 void process_mouse_press(SDL_Event e, core::input::Mouse* mouse) {
@@ -105,7 +104,7 @@ SDLWindow::SDLWindow(std::shared_ptr<core::input::InputSystem> input_system, int
         throw std::runtime_error("SDL could not initialize! SDL_Error: " +
                                  std::string(SDL_GetError()));
     }
-    window_info = get_window_info(m_impl->window );
+    window_info = get_window_info(m_impl->window);
     // 添加事件监视器
     SDL_AddEventWatch(
         [](void* userdata, SDL_Event* event) -> bool {
@@ -160,7 +159,7 @@ void SDLWindow::pullEvents() {
 
     while (SDL_PollEvent(&e)) {
         auto imgui_event = [event = e]() -> void {
-           // ImGui_ImplSDL3_ProcessEvent(&event);
+            // ImGui_ImplSDL3_ProcessEvent(&event);
         };
 
         switch (e.type) {
@@ -220,7 +219,6 @@ void SDLWindow::pullEvents() {
         }
     }
 }
-
 
 SDLWindow::~SDLWindow() {
     if (m_impl->window) {

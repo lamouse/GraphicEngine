@@ -6,6 +6,7 @@
 
 import std;
 import common.logger;
+import graphics.app;
 constexpr auto LOG_MODULE = common::logger::Module::Graphics;
 
 auto main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[]) -> int {
@@ -15,6 +16,8 @@ auto main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[]) -> int {
     common::logger::init();
     LOG_INFO(LOG_MODULE, "Application start");
     try {
+        graphics::App app;
+        app.run();
     } catch (const std::exception& e) {
         LOG_ERROR(LOG_MODULE, "Exception: {}", e.what());
     }

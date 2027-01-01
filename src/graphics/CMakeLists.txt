@@ -4,6 +4,7 @@ add_executable(${EXECUTE_NAME}
     main.cpp
     SDL_common.cpp
     SDL_window.cpp
+    app.cpp
 )
 
 target_sources(${EXECUTE_NAME} PUBLIC
@@ -11,6 +12,7 @@ target_sources(${EXECUTE_NAME} PUBLIC
     FILES
     SDL_common.ixx
     SDL_window.ixx
+    app.ixx
     module.ixx
 )
 
