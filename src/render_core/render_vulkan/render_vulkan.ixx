@@ -21,8 +21,9 @@ class RendererVulkan final : public RenderBase {
         ~RendererVulkan() override;
 
     private:
-        Instance instance;
-        DebugUtilsMessenger debug_messenger;
+        Instance m_instance;
+        DebugUtilsMessenger m_debug_messenger;
+        SurfaceKHR m_surface;
         VulkanGraphics m_vulkan_graphics;
 };
 }  // namespace render::vulkan
