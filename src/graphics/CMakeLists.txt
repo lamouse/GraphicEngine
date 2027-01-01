@@ -17,3 +17,5 @@ elseif (MINGW)
         target_link_options(${EXECUTE_NAME} PRIVATE "-Wl,--allow-multiple-definition")
     endif ()
 endif ()
+
+target_link_libraries(${EXECUTE_NAME} PRIVATE common)

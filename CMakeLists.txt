@@ -60,6 +60,12 @@ endif ()
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/CMakeModules")
 include(ClangFormat)
+include(ClangdStdModule)
+enable_clangd_std_module()
+
+#vcpkg find_package
+find_package(spdlog CONFIG REQUIRED)
+#vcpkg find_package end
 
 
 #CPM.cmake config

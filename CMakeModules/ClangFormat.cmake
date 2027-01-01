@@ -3,24 +3,27 @@ find_program(CLANG_FORMAT clang-format)
 if(NOT CLANG_FORMAT)
         message(WARNING "Clang format not found! Disabling the clang format target")
 else()
-        set(SRCS ${PROJECT_SOURCE_DIR}/src)
-        set(CCOMMENT "Running clang format against all cpp files in src")
+        file(GLOB_RECURSE CLANG_FORMAT_SRCS CONFIGURE_DEPENDS
+                "${PROJECT_SOURCE_DIR}/src/*.c"
+                "${PROJECT_SOURCE_DIR}/src/*.cc"
+                "${PROJECT_SOURCE_DIR}/src/*.cpp"
+                "${PROJECT_SOURCE_DIR}/src/*.cxx"
+                "${PROJECT_SOURCE_DIR}/src/*.c++"
+                "${PROJECT_SOURCE_DIR}/src/*.h"
+                "${PROJECT_SOURCE_DIR}/src/*.hh"
+                "${PROJECT_SOURCE_DIR}/src/*.hpp"
+                "${PROJECT_SOURCE_DIR}/src/*.hxx"
+                "${PROJECT_SOURCE_DIR}/src/*.ixx")
 
-        if(WIN32)
-                add_custom_target(clang-format ALL
-                        COMMAND powershell.exe -Command "Get-ChildItem '${SRCS}/*' -Include *.cpp,*.h,*.hpp,*.cc -Recurse | ForEach-Object {& '${CLANG_FORMAT}' -style=file:./.clang-format -i $$_.fullname}"
-                        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
-                        COMMENT ${CCOMMENT})
-        elseif(MINGW)
+        if(CLANG_FORMAT_SRCS)
                 add_custom_target(clang-format
-                        COMMAND find `cygpath -u ${SRCS}` -iname *.h -iname *.hpp *.cc -iname *.ixx -o -iname *.cpp | xargs `cygpath -u ${CLANG_FORMAT}` -i
-                        COMMENT ${CCOMMENT})
+                        COMMAND "${CLANG_FORMAT}" -i -style=file ${CLANG_FORMAT_SRCS}
+                        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+                        COMMENT "Running clang-format against C/C++ files in src"
+                        VERBATIM)
         else()
-                add_custom_target(clang-format
-                        COMMAND find ${SRCS} -iname *.h -iname *.hpp -iname *.ixx -o -iname *.cpp | xargs ${CLANG_FORMAT} -i
-                        COMMENT ${CCOMMENT})
+                message(WARNING "No C/C++ source files found for clang-format")
         endif()
 
-        unset(SRCS)
-        unset(CCOMMENT)
+        unset(CLANG_FORMAT_SRCS)
 endif()

@@ -4,5 +4,5 @@ InlayHints:
   DeducedTypes: Yes
 
 CompileFlags:
-  Add: [-std=c++26, -Wno-unknown-warning-option, -Wall, -Wextra, -Wnull-dereference, -Wuninitialized, -Wunused, -Wshadow, -Wunused-parameter, -Wreturn-type]
+  Add: [-std=c++26, -Wno-unknown-warning-option, -Wall, -Wextra, -Wnull-dereference, -Wuninitialized, -Wunused, -Wshadow, -Wunused-parameter, -Wreturn-type, -fmodule-file=std=clangd/std.pcm, -fmodule-file=std.compat=clangd/std.compat.pcm]
   Remove: [-Wc++98-compat, -Wc++98-compat-*, -fdeps-format=p1689r5, -mlongcalls, -fmodules-ts, -fmodule-mapper=*]
