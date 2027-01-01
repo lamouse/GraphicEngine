@@ -146,14 +146,35 @@ Checks: >
   -modernize-use-equals-delete,
   -cert-err58-cpp,
   -performance-enum-size,
-  -cppcoreguidelines-avoid-non-const-global-variables,
-'
+  -performance-prefer-single-char-overloads,
+  -cert-arr39-c,
+  -cert-con36-c,
+  -cert-con54-cpp,
+  -cert-dcl03-c,
+  -cert-dcl37-c,
+  -cert-dcl50-cpp,
+  -cert-dcl51-cpp,
+  -cert-err09-cpp,
+  -cert-err33-c,
+  -cert-err52-cpp,
+  -cert-err61-cpp,
+  -cert-exp42-c,
+  -cert-fio38-c,
+  -cert-flp37-c,
+  -cert-msc24-c,
+  -cert-msc33-c,
+  -cert-msc50-cpp,
+  -cert-msc51-cpp,
+  -cert-msc54-cpp,
+  -cert-oop11-cpp,
+  -cert-oop54-cpp,
+  -cert-pos44-c,
+  -cert-sig30-c,
+  -cert-str34-c
 
 
 CheckOptions:
-  - key: hicpp-signed-bitwise.ClassCase
-    value: 1
-  - key: modernize-use-trailing-return-type.AllowedFunctions
-    value: 'none|all|non-template|non-template-non-main'
-  - key: modernize-use-trailing-return-type.TrailingReturnTypeStyle
-    value: 'semantic|left-to-right'
+  - key: modernize-use-trailing-return-type.TransformFunctions
+    value: true
+  - key: modernize-use-trailing-return-type.TransformLambdas
+    value: all

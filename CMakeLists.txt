@@ -3,6 +3,17 @@ include(${CMAKE_CURRENT_LIST_DIR}/CMakeModules/VcpkgConfig.cmake)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 project(GraphicEngine)
 
+# PATH 里有工具链的 bin 目录（例如 MSYS2 的 D:/Program/msys2/ucrt64/bin）时，CMake 会把它的父目录
+# 也当作 find_package/find_library/find_program 的搜索前缀，从而命中工具链自带的库（与 vcpkg/CPM 的包混用）。
+# 这里从编译器路径推导出工具链前缀并全局排除；普通变量会被子目录、CPM/FetchContent 的子项目继承。
+if (MINGW)
+    get_filename_component(_toolchain_prefix "${CMAKE_CXX_COMPILER}" DIRECTORY)
+    get_filename_component(_toolchain_prefix "${_toolchain_prefix}" DIRECTORY)
+    list(APPEND CMAKE_IGNORE_PREFIX_PATH "${_toolchain_prefix}")
+    message(STATUS "Ignoring toolchain prefix for find_*: ${_toolchain_prefix}")
+    unset(_toolchain_prefix)
+endif ()
+
 set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
