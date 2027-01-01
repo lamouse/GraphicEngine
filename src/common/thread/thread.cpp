@@ -28,7 +28,7 @@ module;
 #ifdef __linux__
 #include <algorithm>
 #include <sys/resource.h>
-#include "logger.hpp"
+#include "log.hpp"
 #endif
 
 module common.thread;
