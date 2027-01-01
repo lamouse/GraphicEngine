@@ -1,6 +1,8 @@
 set(LIB_NAME core)
 
-add_library(${LIB_NAME} STATIC)
+add_library(${LIB_NAME} STATIC
+    frontend/framebuffer_layout.cpp
+)
 
 target_sources(${LIB_NAME} PUBLIC
     FILE_SET CXX_MODULES
