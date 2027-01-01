@@ -24,6 +24,10 @@ target_sources(${LIB_NAME} PUBLIC
     # thread
     thread/thread.ixx
     thread/thread_module.ixx
+
+    #container
+    container/container_module.ixx
+    container/slot_vector.ixx
 )
 
 target_link_libraries(${LIB_NAME} PUBLIC spdlog::spdlog)
