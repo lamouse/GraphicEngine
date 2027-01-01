@@ -81,6 +81,16 @@ elseif (LINUX OR APPLE)
     set(CPM_SOURCE_CACHE "$ENV{HOME}/.cmake/cache/cpm" CACHE STRING "" FORCE)
 endif ()
 include(CPM)
+#CPM start
+CPMAddPackage(
+        URI "gh:KhronosGroup/Vulkan-Headers@1.4.372"
+        OPTIONS
+            "VULKAN_HEADERS_ENABLE_MODULE ON"
+)
+CPMAddPackage(
+        URI "gh:GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator@3.5.0"
+)
+#CPM end
 enable_testing()
 add_subdirectory(CMakeModules/doc)
 add_subdirectory(src)
