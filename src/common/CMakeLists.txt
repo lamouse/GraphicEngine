@@ -12,6 +12,7 @@ target_sources(${LIB_NAME} PUBLIC
     common_module.ixx
     common_types.ixx
     unique_function.ixx
+    math.ixx
 
     # logger
     logger/logger.ixx
