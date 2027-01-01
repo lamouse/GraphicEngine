@@ -28,4 +28,4 @@ auto NormalizeCrop(const FramebufferConfig& framebuffer, u32 texture_width, u32 
 
     return common::Rectangle<f32>(left, top, right, bottom);
 }
-}
+}  // namespace render

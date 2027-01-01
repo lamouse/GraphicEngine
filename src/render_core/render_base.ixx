@@ -5,7 +5,7 @@ import :shader_notify;
 import :framebuffer_config;
 import std;
 export namespace render {
-    using ImGuiFun = std::function<void()>;
+using ImGuiFun = std::function<void()>;
 class RenderBase {
     public:
         explicit RenderBase(core::frontend::BaseWindow*);
@@ -16,7 +16,7 @@ class RenderBase {
         virtual auto getGraphics() -> Graphic* = 0;
         [[nodiscard]] auto getShaderNotify() const -> ShaderNotify& { return *m_shader_notify; };
 
-                virtual void composite(std::span<FramebufferConfig> framebuffers,
+        virtual void composite(std::span<FramebufferConfig> framebuffers,
                                const ImGuiFun& func = nullptr) = 0;
         /// Refreshes the settings common to all renderers
         void RefreshBaseSettings();
@@ -26,7 +26,8 @@ class RenderBase {
     protected:
         core::frontend::BaseWindow* m_window;
         std::unique_ptr<ShaderNotify> m_shader_notify;
-            private:
+
+    private:
         void UpdateCurrentFramebufferLayout();
 };
 }  // namespace render
