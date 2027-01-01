@@ -1,4 +1,14 @@
 include_directories(.)
+
+# CMake seems to only define _DEBUG on Windows
+set_property(DIRECTORY APPEND PROPERTY
+    COMPILE_DEFINITIONS $<$<CONFIG:Debug>:_DEBUG> $<$<NOT:$<CONFIG:Debug>>:NDEBUG>)
+
+if(WIN32)
+    add_compile_definitions(NOMINMAX)
+    add_compile_definitions(SPDLOG_WCHAR_TO_UTF8_SUPPORT)
+endif()
+
 set(CMAKE_CXX_SCAN_FOR_MODULES ON)
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Linux" OR MINGW)

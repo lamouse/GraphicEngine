@@ -19,7 +19,17 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin CACHE PATH "Executabl
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin CACHE PATH "Library output path")
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin/lib CACHE PATH "Single Directory for all static libraries.")
 
-
+# mingw 的 winnt.h 在 extern "C" 里包含 x86intrin.h，会把 libstdc++ 声明的链接属性污染成 C linkage，
+# 与 import std 的 C++ linkage 声明冲突。提前按文件包含一次即可，必须逐个源文件设置：
+# 用 target/directory 级选项会污染 CMake 合成的 std 模块（bits/std.cc）导致其编译失败。
+#e.g. add_library(foo STATIC foo.cpp bar.cpp baz.cpp)
+#    target_fix_mingw_extern_c_intrin(foo)
+function(target_fix_mingw_extern_c_intrin target)
+    if (MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        get_target_property(_srcs ${target} SOURCES)
+        set_source_files_properties(${_srcs} PROPERTIES COMPILE_OPTIONS "-include;x86intrin.h")
+    endif ()
+endfunction()
 
 
 if (USE_FASTER_LD AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
