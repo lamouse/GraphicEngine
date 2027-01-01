@@ -1,6 +1,6 @@
 export module core.input:keys;
 import std;
-namespace core::input::NativeKeyboard {
+export namespace core::input::NativeKeyboard {
 enum class Modifiers {
     None = 0,
     LeftControl = 1 << 0,

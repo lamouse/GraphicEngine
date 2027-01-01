@@ -31,4 +31,4 @@ class FileDrop {
         mutable std::mutex mutex_;
 };
 
-}
+}  // namespace core::input

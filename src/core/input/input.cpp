@@ -43,9 +43,7 @@ void InputSystem::Init() { impl_ = std::make_unique<Impl>(); }
 void InputSystem::Shutdown() { impl_->ShutDown(); }
 InputSystem::~InputSystem() = default;
 auto InputSystem::GetMouse() -> Mouse* { return impl_->mouse.get(); }
-auto InputSystem::GetFileDrop() -> FileDrop*{
-    return impl_->file_drop_.get();
-}
+auto InputSystem::GetFileDrop() -> FileDrop* { return impl_->file_drop_.get(); }
 
 auto InputSystem::GetKeyboard() -> Keyboard* { return impl_->keyboard_.get(); }
-}
+}  // namespace core::input

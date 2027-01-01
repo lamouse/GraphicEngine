@@ -3,12 +3,14 @@ set(EXECUTE_NAME "graphics")
 add_executable(${EXECUTE_NAME}
     main.cpp
     SDL_common.cpp
+    SDL_window.cpp
 )
 
 target_sources(${EXECUTE_NAME} PUBLIC
     FILE_SET CXX_MODULES
     FILES
     SDL_common.ixx
+    SDL_window.ixx
     module.ixx
 )
 
