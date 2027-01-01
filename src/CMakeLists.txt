@@ -23,4 +23,5 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Linux" OR MINGW)
 endif ()
 
 add_subdirectory(common)
+add_subdirectory(core)
 add_subdirectory(graphics)

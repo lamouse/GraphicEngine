@@ -20,7 +20,7 @@ class StatefulThreadWorker {
 
     public:
         explicit StatefulThreadWorker(std::size_t num_workers, std::string name,
-                                       StateMaker func = {})
+                                      StateMaker func = {})
             : workers_queued{num_workers}, thread_name{std::move(name)} {
             const auto lambda = [this, func](std::stop_token stop_token) {
                 common::thread::SetCurrentThreadName(thread_name.c_str());
@@ -33,8 +33,7 @@ class StatefulThreadWorker {
                             if (requests.empty()) {
                                 wait_condition.notify_all();
                             }
-                            condition.wait(lock, stop_token,
-                                [this] { return !requests.empty(); });
+                            condition.wait(lock, stop_token, [this] { return !requests.empty(); });
 
                             if (stop_token.stop_requested()) {
                                 break;

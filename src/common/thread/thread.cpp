@@ -36,42 +36,48 @@ module common.thread;
 import :thread;
 namespace {
 #ifdef __linux__
-    constexpr int NICE_AUDIO = -16;
-    constexpr int NICE_URGENT_DISPLAY = -8;
-    constexpr int NICE_DISPLAY = -4;
-    constexpr int NICE_DEFAULT = 0;
-    constexpr int NICE_BACKGROUND = 10;
+constexpr int NICE_AUDIO = -16;
+constexpr int NICE_URGENT_DISPLAY = -8;
+constexpr int NICE_DISPLAY = -4;
+constexpr int NICE_DEFAULT = 0;
+constexpr int NICE_BACKGROUND = 10;
 
-    int LowestAllowedNice() {
-        static const int lowest = [] {
-            rlimit limit{};
-            if (getrlimit(RLIMIT_NICE, &limit) != 0) {
-                return 0;
-            }
-            if (limit.rlim_cur >= 40) {
-                return -20;
-            }
-            return 20 - static_cast<int>(limit.rlim_cur);
-        }();
-        return lowest;
-    }
+int LowestAllowedNice() {
+    static const int lowest = [] {
+        rlimit limit{};
+        if (getrlimit(RLIMIT_NICE, &limit) != 0) {
+            return 0;
+        }
+        if (limit.rlim_cur >= 40) {
+            return -20;
+        }
+        return 20 - static_cast<int>(limit.rlim_cur);
+    }();
+    return lowest;
+}
 
-    int NiceValueForPriority(common::thread::ThreadPriority priority) {
-        const int wanted = [priority] {
-            switch (priority) {
-                case common::thread::ThreadPriority::Low: return NICE_BACKGROUND;
-                case common::thread::ThreadPriority::Normal: return NICE_DEFAULT;
-                case common::thread::ThreadPriority::High: return NICE_DISPLAY;
-                case common::thread::ThreadPriority::VeryHigh: return NICE_URGENT_DISPLAY;
-                case common::thread::ThreadPriority::Critical: return NICE_AUDIO;
-                default: return NICE_DEFAULT;
-            }
-        }();
-        return (std::max)(wanted, (std::min)(NICE_DEFAULT, LowestAllowedNice()));
-    }
+int NiceValueForPriority(common::thread::ThreadPriority priority) {
+    const int wanted = [priority] {
+        switch (priority) {
+            case common::thread::ThreadPriority::Low:
+                return NICE_BACKGROUND;
+            case common::thread::ThreadPriority::Normal:
+                return NICE_DEFAULT;
+            case common::thread::ThreadPriority::High:
+                return NICE_DISPLAY;
+            case common::thread::ThreadPriority::VeryHigh:
+                return NICE_URGENT_DISPLAY;
+            case common::thread::ThreadPriority::Critical:
+                return NICE_AUDIO;
+            default:
+                return NICE_DEFAULT;
+        }
+    }();
+    return (std::max)(wanted, (std::min)(NICE_DEFAULT, LowestAllowedNice()));
+}
 #endif
 
-}
+}  // namespace
 namespace common::thread {
 #ifdef _WIN32
 

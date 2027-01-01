@@ -21,7 +21,7 @@ template <class T>
 class SlotVector {
     public:
         SlotVector(const SlotVector&) = default;
-        auto operator=(const SlotVector&) ->SlotVector& = default;
+        auto operator=(const SlotVector&) -> SlotVector& = default;
         SlotVector(SlotVector&&) noexcept = default;
         auto operator=(SlotVector&&) noexcept -> SlotVector& = default;
         SlotVector() = default;
@@ -184,8 +184,7 @@ class SlotVector {
         }
 
         void Reserve(std::size_t new_capacity) noexcept {
-            auto* const new_values =
-                new Entry[new_capacity];
+            auto* const new_values = new Entry[new_capacity];
             std::size_t index = 0;
             for (u64 bits : stored_bitset) {
                 u64 temp = bits;

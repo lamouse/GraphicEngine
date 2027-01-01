@@ -30,9 +30,7 @@ constexpr auto enum_to_array() -> std::vector<E> {
     std::vector<E> result{};
     if constexpr (B) {
         constexpr std::meta::info Enums = std::meta::reflect_constant_array(enumerators_of(^^E));
-        template for (constexpr std::meta::info I : [:Enums:]) {
-            result.push_back([:I:]);
-        }
+        template for (constexpr std::meta::info I : [:Enums:]) { result.push_back([:I:]); }
     }
     return result;
 }

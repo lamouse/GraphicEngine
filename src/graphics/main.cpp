@@ -15,7 +15,6 @@ auto main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[]) -> int {
     common::logger::init();
     LOG_INFO(LOG_MODULE, "Application start");
     try {
-
     } catch (const std::exception& e) {
         LOG_ERROR(LOG_MODULE, "Exception: {}", e.what());
     }
