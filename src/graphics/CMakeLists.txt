@@ -32,4 +32,4 @@ elseif(MINGW)
 endif()
 
 target_link_libraries(${EXECUTE_NAME} PRIVATE SDL3::SDL3)
-target_link_libraries(${EXECUTE_NAME} PRIVATE common core)
+target_link_libraries(${EXECUTE_NAME} PRIVATE common core render_core)
