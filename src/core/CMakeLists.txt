@@ -4,6 +4,7 @@ add_library(${LIB_NAME} STATIC
     frontend/framebuffer_layout.cpp
     frontend/base_window.cpp
     input/mouse.cpp
+    input/input.cpp
 )
 
 target_sources(${LIB_NAME} PUBLIC
@@ -19,6 +20,8 @@ target_sources(${LIB_NAME} PUBLIC
     input/mouse.ixx
     input/keys.ixx
     input/keyboard.ixx
+    input/input.ixx
+    input/file_drop.ixx
     input/input_module.ixx
 )
 
