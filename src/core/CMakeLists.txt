@@ -17,6 +17,8 @@ target_sources(${LIB_NAME} PUBLIC
     # input
     input/input_engine.ixx
     input/mouse.ixx
+    input/keys.ixx
+    input/keyboard.ixx
     input/input_module.ixx
 )
 

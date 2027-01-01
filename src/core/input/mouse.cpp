@@ -57,8 +57,7 @@ void Mouse::Move(int x, int y, int center_x, int center_y) {
     if (IsMousePanningEnabled()) {
         const auto mouse_change =
             MousePosition{.x = static_cast<float>(x), .y = static_cast<float>(y)} -
-            MousePosition{.x = static_cast<float>(center_x),
-                          .y = static_cast<float>(center_y)};
+            MousePosition{.x = static_cast<float>(center_x), .y = static_cast<float>(center_y)};
         const float x_sensitivity = default_panning_sensitivity;
         const float y_sensitivity = default_panning_sensitivity;
         const float deadzone_counterweight = default_deadzone_counterweight;
@@ -91,9 +90,7 @@ void Mouse::Move(int x, int y, int center_x, int center_y) {
 }
 
 // TODO implement
-auto Mouse::IsMousePanningEnabled() -> bool {
-    return false;
-}
+auto Mouse::IsMousePanningEnabled() -> bool { return false; }
 void Mouse::Scroll(const MousePosition& offset) {
     std::scoped_lock lock(m_mutex);
     m_scroll_offset += offset;
@@ -143,4 +140,4 @@ void Mouse::ReleaseAllButtons() {
     m_button_pressed = false;
 }
 
-}
+}  // namespace core::input
