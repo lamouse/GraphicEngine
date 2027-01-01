@@ -1,6 +1,4 @@
-extensions = [ "breathe", "m2r2" ]
-breathe_projects = { "graphics": "@CMAKE_CURRENT_BINARY_DIR@/xml" }
-breathe_default_project = "graphics"
+extensions = [ "m2r2" ]
 
 project = "graphics"
 author = "ziyu"
