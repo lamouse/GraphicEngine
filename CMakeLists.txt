@@ -65,6 +65,7 @@ enable_clangd_std_module()
 
 #vcpkg find_package
 find_package(spdlog CONFIG REQUIRED)
+find_package(SDL3 CONFIG REQUIRED)
 #vcpkg find_package end
 
 

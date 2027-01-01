@@ -1,4 +1,4 @@
 export module core.frontend;
 
-export import :frontend_module;
+export import :framebuffer_layout;
 export import :base_window;

@@ -1,10 +1,10 @@
 export module core.frontend:base_window;
 
 import std;
-import framebuffer_layout;
+import :framebuffer_layout;
 
 export namespace core::frontend {
-enum class WindowSystemType : uint8_t { Headless, Windows, X11, Wayland, Cocoa, Android, Xcb };
+enum class WindowSystemType : std::uint8_t { Headless, Windows, X11, Wayland, Cocoa, Android, Xcb };
 
 /**
  * @brief base class for all window implementations. Provides a common

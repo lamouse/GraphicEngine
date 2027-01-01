@@ -1,0 +1,12 @@
+module;
+
+#if defined(__MINGW32__)
+#include <x86intrin.h>
+#endif
+
+#include <SDL3/SDL.h>
+export module graphics:SDL_common;
+import core.frontend;
+export namespace graphics {
+auto get_window_info(SDL_Window* window) -> core::frontend::BaseWindow::WindowSystemInfo;
+}
