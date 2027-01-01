@@ -11,6 +11,7 @@ target_sources(${LIB_NAME} PUBLIC
     FILES
     common_module.ixx
     common_types.ixx
+    unique_function.ixx
 
     # logger
     logger/logger.ixx
@@ -23,6 +24,7 @@ target_sources(${LIB_NAME} PUBLIC
 
     # thread
     thread/thread.ixx
+    thread/thread_worker.ixx
     thread/thread_module.ixx
 
     #container
