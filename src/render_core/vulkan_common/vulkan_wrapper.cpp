@@ -68,7 +68,6 @@ auto VulkanException::what() const noexcept -> const char* {
     return common::enum_to_string(result).data();
 }
 
-
 auto Instance::Create(const vk::ApplicationInfo& appInfo, std::span<const char*> layers,
                       std::span<const char*> extensions) -> Instance {
 #ifdef __APPLE__
@@ -106,6 +105,5 @@ auto Instance::CreateDebugReportCallback(
     vk::DebugReportCallbackEXT object = handle.createDebugReportCallbackEXT(create_info, nullptr);
     return DebugReportCallback(object, handle);
 }
-
 
 }  // namespace render::vulkan

@@ -2,6 +2,7 @@ export module render.vulkan.impl;
 
 import render;
 import core.frontend;
+import render.vulkan.common;
 import render.vulkan;
 import std;
 export namespace render::vulkan {
@@ -20,6 +21,7 @@ class RendererVulkan final : public RenderBase {
         ~RendererVulkan() override;
 
     private:
+        Instance instance;
         VulkanGraphics m_vulkan_graphics;
 };
 }  // namespace render::vulkan
