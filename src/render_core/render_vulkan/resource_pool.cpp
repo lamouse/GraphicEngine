@@ -2,15 +2,16 @@ module;
 module render.vulkan;
 import std;
 import :resource_pool;
-namespace render::vulkan{
-    ResourcePool::ResourcePool(MasterSemaphore& master_semaphore, std::size_t grow_step)
+namespace render::vulkan {
+ResourcePool::ResourcePool(MasterSemaphore& master_semaphore, std::size_t grow_step)
     : m_master_semaphore{master_semaphore}, m_grow_step{grow_step} {}
 
 auto ResourcePool::commitResource() -> std::size_t {
     // Refresh semaphore to query updated results
     m_master_semaphore.refresh();
     const u64 gpu_tick = m_master_semaphore.knownGpuTick();
-    const auto search = [this, gpu_tick](std::size_t begin, std::size_t end) -> std::optional<std::size_t> {
+    const auto search = [this, gpu_tick](std::size_t begin,
+                                         std::size_t end) -> std::optional<std::size_t> {
         for (std::size_t iterator = begin; iterator < end; ++iterator) {
             if (gpu_tick >= m_ticks[iterator]) {
                 m_ticks[iterator] = m_master_semaphore.currentTick();
@@ -51,4 +52,4 @@ void ResourcePool::grow() {
     m_ticks.resize(old_capacity + m_grow_step);
     allocate(old_capacity, old_capacity + m_grow_step);
 }
-}
+}  // namespace render::vulkan

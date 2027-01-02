@@ -438,7 +438,7 @@ class LogicDevice : public wrapper::Handle<vk::Device, wrapper::NoOwner> {
         [[nodiscard]] auto createFence(const vk::FenceCreateInfo& ci) const -> Fence;
         [[nodiscard]] auto createSemaphore(const vk::SemaphoreCreateInfo& ci) const -> Semaphore;
         [[nodiscard]] auto createSemaphore() const -> Semaphore;
-                [[nodiscard]] auto createCommandPool(const vk::CommandPoolCreateInfo& ci) const
+        [[nodiscard]] auto createCommandPool(const vk::CommandPoolCreateInfo& ci) const
             -> VulkanCommandPool;
 };
 

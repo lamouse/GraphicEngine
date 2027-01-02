@@ -3,9 +3,9 @@ import common.types;
 import :sync_semaphore;
 export namespace render::vulkan {
 
-    class ResourcePool {
+class ResourcePool {
     public:
-        explicit ResourcePool(MasterSemaphore& master_semaphore,  std::size_t grow_step);
+        explicit ResourcePool(MasterSemaphore& master_semaphore, std::size_t grow_step);
 
         virtual ~ResourcePool() = default;
         ResourcePool() = default;
@@ -13,6 +13,7 @@ export namespace render::vulkan {
         ResourcePool(ResourcePool&&) noexcept = default;
         auto operator=(const ResourcePool&) -> ResourcePool& = delete;
         auto operator=(ResourcePool&&) noexcept -> ResourcePool& = default;
+
     protected:
         auto commitResource() -> std::size_t;
 
@@ -27,9 +28,10 @@ export namespace render::vulkan {
         void grow();
 
         MasterSemaphore& m_master_semaphore;
-        std::size_t m_grow_step = 0;      ///< Number of new resources created after an overflow
-        std::size_t m_hint_iterator= 0;  ///< Hint to where the next free resources is likely to be found
+        std::size_t m_grow_step = 0;  ///< Number of new resources created after an overflow
+        std::size_t m_hint_iterator =
+            0;                     ///< Hint to where the next free resources is likely to be found
         std::vector<u64> m_ticks;  ///< Ticks for each resource
 };
 
-}
+}  // namespace render::vulkan

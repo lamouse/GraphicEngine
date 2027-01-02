@@ -24,4 +24,4 @@ class CommandPool final : public ResourcePool {
         const Device& m_device;
         std::vector<Pool> m_pools;
 };
-}
+}  // namespace render::vulkan
