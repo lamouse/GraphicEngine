@@ -39,3 +39,26 @@ if (MINGW)
 endif ()
 
 ```
+
+## Vulkan device features and extensions
+
+Device extension and feature policy is configured in
+[`src/render_core/vulkan_common/vk_device.ixx`](src/render_core/vulkan_common/vk_device.ixx):
+
+- Add an extension to `REQUIRED_EXTENSIONS` if the renderer cannot use a device without it. A
+  missing required extension makes the device unsuitable.
+- Add an extension to `RECOMMENDED_EXTENSIONS` if it should be enabled when available. If it has
+  a matching feature2 struct registered in `DeviceFeatures`, all feature flags reported as
+  supported for that struct are enabled automatically.
+- Register a feature2 struct in `DeviceFeatures` in
+  [`src/render_core/vulkan_common/vk_features.ixx`](src/render_core/vulkan_common/vk_features.ixx).
+  The provider extension is matched by name; for example,
+  `vk::PhysicalDeviceExtendedDynamicState2FeaturesEXT` matches
+  `vk::EXTExtendedDynamicState2ExtensionName`.
+- Put required feature flags in `m_features`; an unsupported required flag makes the device
+  unsuitable. Put opt-in flags in `m_optional_features`; they are enabled only when both the
+  provider and the feature are supported.
+
+For example, adding `vk::EXTExtendedDynamicState2ExtensionName` to `RECOMMENDED_EXTENSIONS`
+automatically enables the supported flags in the registered
+`extended_dynamic_state2` feature struct. No feature-by-feature setup is needed for that extension.

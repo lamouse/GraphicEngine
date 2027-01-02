@@ -5,11 +5,70 @@ export module render.vulkan.common:features;
 import std;
 import vulkan;
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+
+namespace render::vulkan::detail {
+
+constexpr auto extensionStateName(std::string_view extension_name) -> std::string {
+    constexpr std::string_view PREFIX = "VK_";
+    if (!extension_name.starts_with(PREFIX)) {
+        return {};
+    }
+    extension_name.remove_prefix(PREFIX.size());
+    const auto pos = extension_name.find('_');
+    if (pos == std::string_view::npos) {
+        return {};
+    }
+    std::string result{extension_name.substr(pos + 1)};
+    if (!result.empty() && result.front() >= '0' && result.front() <= '9') {
+        result.insert(0, "extension_");
+    }
+    return result;
+}
+
+consteval auto deviceExtensionStateMembers() -> std::vector<std::meta::info> {
+    std::vector<std::string> names;
+    constexpr auto MEMBERS = std::meta::reflect_constant_array(
+        std::meta::members_of(^^vk, std::meta::access_context::unchecked()));
+    template for (constexpr std::meta::info member : [:MEMBERS:]) {
+        if constexpr (std::meta::is_variable(member) && std::meta::has_identifier(member) &&
+                      std::meta::identifier_of(member).ends_with("ExtensionName")) {
+            constexpr const char* extension = [:member:];
+            const std::string name = extensionStateName(extension);
+            if (!name.empty()) {
+                names.push_back(name);
+            }
+        }
+    }
+    std::ranges::sort(names);
+    const auto unique_names = std::ranges::unique(names);
+    names.erase(unique_names.begin(), unique_names.end());
+
+    std::vector<std::meta::info> result;
+    for (const std::string& name : names) {
+        result.push_back(std::meta::data_member_spec(^^bool, {.name = name}));
+    }
+    return result;
+}
+
+}  // namespace render::vulkan::detail
+
+#pragma GCC diagnostic pop
+
 export namespace render::vulkan {
 
+/// Boolean state for Vulkan device extensions, with member names derived from Vulkan extension
+/// names (e.g. VK_KHR_swapchain_mutable_format -> swapchain_mutable_format).
+struct DeviceExtensions;
+consteval {
+    std::meta::define_aggregate(^^DeviceExtensions, detail::deviceExtensionStateMembers());
+}
+
 /// Vulkan feature structs used by the renderer.
-/// A new feature only needs a new member: the extension providing it, the pNext chaining, the
-/// support query and the diagnostics are all derived from the member type by reflection.
+/// Add a PhysicalDevice*Features member here to register a feature2 struct. Its provider extension
+/// is matched from the struct name (e.g. ExtendedDynamicState2 -> VK_EXT_extended_dynamic_state2);
+/// the pNext chain, support query and diagnostics are derived by reflection.
 struct DeviceFeatures {
         /// The Vulkan 1.0 core features (vk::PhysicalDeviceFeatures2::features), not chained.
         vk::PhysicalDeviceFeatures core{};
@@ -42,42 +101,38 @@ auto unsupportedFeatures(const DeviceFeatures& requested, const DeviceFeatures& 
 /// Highest core Vulkan version required by the enabled feature structs.
 auto requiredApiVersion(const DeviceFeatures& features) -> std::uint32_t;
 
-/// Extensions required by the extension feature structs of `features`.
+/// Extensions required by the explicitly enabled extension feature flags of `features`.
 struct FeatureExtensionSelection {
         /// Device extensions to enable.
         std::vector<const char*> extensions;
-        /// Extension feature structs which the device can't provide; their flags are cleared.
+        /// Requested feature structs whose providing extension isn't available.
         std::vector<std::string> unavailable;
 };
 
-/// Enables the extension feature structs the device can do and clears the ones it can't:
-/// every supported flag of the extension feature structs is set, structs whose providing
-/// extension isn't available are cleared. Versioned core feature structs
-/// (vk::PhysicalDeviceVulkan*Features) are left untouched: they are the caller's requirements,
-/// verify them with unsupportedFeatures(). When several extensions provide the same feature
-/// (e.g. vk::EXTLineRasterizationExtensionName and vk::KHRLineRasterizationExtensionName) the
-/// first supported one is selected.
-/// @return the extensions to enable and the extension feature structs the device lacks.
-auto enableExtensionFeatures(DeviceFeatures& features, const DeviceFeatures& supported,
+/// Selects extensions required by explicitly enabled extension feature flags. Core feature
+/// structs are left untouched. When several extensions provide the same feature (e.g.
+/// vk::EXTLineRasterizationExtensionName and vk::KHRLineRasterizationExtensionName), the first
+/// available one is selected.
+/// @return the extensions to enable and requested feature structs whose extension is unavailable.
+auto enableExtensionFeatures(DeviceFeatures& features,
                              std::span<const vk::ExtensionProperties> available_extensions)
     -> FeatureExtensionSelection;
 
-/// Device extensions the renderer requires. Feature extensions (extended dynamic state, line
-/// rasterization, ...) aren't listed here: they follow from DeviceFeatures automatically.
-inline constexpr auto REQUIRED_EXTENSIONS = std::array{
-    vk::EXTConservativeRasterizationExtensionName,
-    vk::EXTToolingInfoExtensionName,
-    vk::KHRPushDescriptorExtensionName,
-    vk::KHRSwapchainExtensionName,
-    vk::KHRSwapchainMutableFormatExtensionName,
-};
+/// Enables requested optional feature flags that are supported by the device. Extension feature
+/// flags are considered only when one of their providing extensions is available.
+auto enableOptionalFeatures(DeviceFeatures& enabled, const DeviceFeatures& optional,
+                            const DeviceFeatures& supported,
+                            std::span<const vk::ExtensionProperties> available_extensions,
+                            std::uint32_t api_version) -> void;
 
-/// Device extensions which are used when available; their absence may degrade the experience.
-inline constexpr auto RECOMMENDED_EXTENSIONS = std::array{
-    vk::EXTConservativeRasterizationExtensionName, vk::EXTExtendedDynamicStateExtensionName,
-    vk::EXTExtendedDynamicState2ExtensionName,     vk::EXTExtendedDynamicState3ExtensionName,
-    vk::EXTLineRasterizationExtensionName,         vk::EXTVertexInputDynamicStateExtensionName,
-};
+/// Enables every supported feature flag whose providing extension is already enabled.
+auto enableSupportedExtensionFeatures(
+    DeviceFeatures& enabled, const DeviceFeatures& supported,
+    const std::set<std::string, std::less<>>& enabled_extensions) -> void;
+
+/// Creates the extension state from the extensions that will be enabled on the logical device.
+auto makeDeviceExtensions(const std::set<std::string, std::less<>>& enabled_extensions)
+    -> DeviceExtensions;
 
 }  // namespace render::vulkan
 
@@ -243,6 +298,21 @@ auto hasEnabledFeature(const FeatureStruct& value) -> bool {
     return false;
 }
 
+template <typename FeatureStruct>
+void mergeSupportedOptionalFlags(FeatureStruct& enabled, const FeatureStruct& optional,
+                                 const FeatureStruct& supported) {
+    constexpr auto FIELDS = std::meta::reflect_constant_array(std::meta::nonstatic_data_members_of(
+        ^^FeatureStruct, std::meta::access_context::unchecked()));
+    template for (constexpr std::meta::info field : [:FIELDS:]) {
+        constexpr auto type = std::meta::type_of(field);
+        if constexpr (sameType(type, ^^vk::Bool32)) {
+            if (optional.[:field:] != 0 && supported.[:field:] != 0) {
+                enabled.[:field:] = vk::True;
+            }
+        }
+    }
+}
+
 auto extensionSupported(std::span<const vk::ExtensionProperties> available_extensions,
                         const char* name) -> bool {
     return std::ranges::any_of(available_extensions,
@@ -329,7 +399,7 @@ auto requiredApiVersion(const DeviceFeatures& features) -> std::uint32_t {
     return version;
 }
 
-auto enableExtensionFeatures(DeviceFeatures& features, const DeviceFeatures& supported,
+auto enableExtensionFeatures(DeviceFeatures& features,
                              std::span<const vk::ExtensionProperties> available_extensions)
     -> FeatureExtensionSelection {
     constexpr auto MEMBERS = std::meta::reflect_constant_array(std::meta::nonstatic_data_members_of(
@@ -343,37 +413,97 @@ auto enableExtensionFeatures(DeviceFeatures& features, const DeviceFeatures& sup
                       "Vulkan feature struct is neither versioned core nor provided by an extension");
         if constexpr (!detail::isCoreFeatures(std::meta::type_of(member)) &&
                       detail::feature_traits<Struct>::core_version == 0) {
-            constexpr auto FIELDS = std::meta::reflect_constant_array(
-                std::meta::nonstatic_data_members_of(^^Struct,
-                                                     std::meta::access_context::unchecked()));
-            const char* selected = nullptr;
-            for (const char* candidate : detail::feature_traits<Struct>::extensions) {
-                if (detail::extensionSupported(available_extensions, candidate)) {
-                    selected = candidate;
-                    break;
+            auto& requested = features.[:member:];
+            if (detail::hasEnabledFeature(requested)) {
+                const char* selected = nullptr;
+                for (const char* candidate : detail::feature_traits<Struct>::extensions) {
+                    if (detail::extensionSupported(available_extensions, candidate)) {
+                        selected = candidate;
+                        break;
+                    }
                 }
-            }
-            if (selected == nullptr) {
-                result.unavailable.emplace_back(detail::feature_traits<Struct>::name);
-            } else {
-                result.extensions.push_back(selected);
-            }
-            template for (constexpr std::meta::info field : [:FIELDS:]) {
-                constexpr auto type = std::meta::type_of(field);
-                if constexpr (detail::sameType(type, ^^vk::Bool32)) {
-                    features.[:member:].[:field:] =
-                        selected == nullptr ? 0 : supported.[:member:].[:field:];
+                if (selected == nullptr) {
+                    result.unavailable.emplace_back(detail::feature_traits<Struct>::name);
+                } else {
+                    result.extensions.push_back(selected);
                 }
             }
         }
     }
-    // VUID-VkPhysicalDeviceRobustness2FeaturesKHR-robustBufferAccess2-04000: robustBufferAccess2
-    // may only be enabled together with the Vulkan 1.0 robustBufferAccess feature.
-    if (features.robustness2.robustBufferAccess2 != 0) {
-        features.core.robustBufferAccess = supported.core.robustBufferAccess;
-        if (features.core.robustBufferAccess == 0) {
-            features.robustness2.robustBufferAccess2 = 0;
+    return result;
+}
+
+auto enableOptionalFeatures(DeviceFeatures& enabled, const DeviceFeatures& optional,
+                            const DeviceFeatures& supported,
+                            std::span<const vk::ExtensionProperties> available_extensions,
+                            const std::uint32_t api_version) -> void {
+    constexpr auto MEMBERS = std::meta::reflect_constant_array(std::meta::nonstatic_data_members_of(
+        ^^DeviceFeatures, std::meta::access_context::unchecked()));
+    template for (constexpr std::meta::info member : [:MEMBERS:]) {
+        using Struct = [:std::meta::type_of(member):];
+        if constexpr (detail::isCoreFeatures(std::meta::type_of(member))) {
+            detail::mergeSupportedOptionalFlags(enabled.[:member:], optional.[:member:],
+                                                supported.[:member:]);
+        } else if constexpr (detail::feature_traits<Struct>::core_version != 0) {
+            if (api_version >= detail::feature_traits<Struct>::core_version) {
+                detail::mergeSupportedOptionalFlags(enabled.[:member:], optional.[:member:],
+                                                    supported.[:member:]);
+            }
+        } else {
+            const bool has_available_provider =
+                std::ranges::any_of(detail::feature_traits<Struct>::extensions,
+                                    [&](const char* extension) {
+                                        return detail::extensionSupported(available_extensions,
+                                                                          extension);
+                                    });
+            if (has_available_provider) {
+                detail::mergeSupportedOptionalFlags(enabled.[:member:], optional.[:member:],
+                                                    supported.[:member:]);
+            }
         }
+    }
+}
+
+auto enableSupportedExtensionFeatures(
+    DeviceFeatures& enabled, const DeviceFeatures& supported,
+    const std::set<std::string, std::less<>>& enabled_extensions) -> void {
+    constexpr auto MEMBERS = std::meta::reflect_constant_array(std::meta::nonstatic_data_members_of(
+        ^^DeviceFeatures, std::meta::access_context::unchecked()));
+    template for (constexpr std::meta::info member : [:MEMBERS:]) {
+        using Struct = [:std::meta::type_of(member):];
+        if constexpr (!detail::isCoreFeatures(std::meta::type_of(member)) &&
+                      detail::feature_traits<Struct>::core_version == 0) {
+            const bool extension_enabled =
+                std::ranges::any_of(detail::feature_traits<Struct>::extensions,
+                                    [&](const char* extension) {
+                                        return enabled_extensions.contains(extension);
+                                    });
+            if (extension_enabled) {
+                detail::mergeSupportedOptionalFlags(enabled.[:member:], supported.[:member:],
+                                                    supported.[:member:]);
+            }
+        }
+    }
+    // VUID-VkPhysicalDeviceRobustness2FeaturesKHR-robustBufferAccess2-04000:
+    // robustBufferAccess2 requires the Vulkan 1.0 robustBufferAccess feature.
+    if (enabled.robustness2.robustBufferAccess2 != 0) {
+        enabled.core.robustBufferAccess = vk::True;
+    }
+}
+
+auto makeDeviceExtensions(const std::set<std::string, std::less<>>& enabled_extensions)
+    -> DeviceExtensions {
+    constexpr auto MEMBERS = std::meta::reflect_constant_array(std::meta::nonstatic_data_members_of(
+        ^^DeviceExtensions, std::meta::access_context::unchecked()));
+    std::set<std::string, std::less<>> enabled_names;
+    for (const std::string& extension : enabled_extensions) {
+        enabled_names.emplace(detail::extensionStateName(extension));
+    }
+
+    DeviceExtensions result{};
+    template for (constexpr std::meta::info member : [:MEMBERS:]) {
+        constexpr std::string_view field = std::meta::identifier_of(member);
+        result.[:member:] = enabled_names.contains(field);
     }
     return result;
 }

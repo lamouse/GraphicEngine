@@ -111,21 +111,25 @@ auto Device::getSuitability(bool requires_swapchain) -> bool {
         }
     }
 
-    // Features: the extension feature structs follow the supported extensions, the versioned core
-    // feature structs of m_features are the requirements of the renderer.
+    // Feature flags set in m_features are the renderer's requirements. Extension names for the
+    // requested feature structs are selected automatically from the available extensions.
     const DeviceFeatures supported = querySupportedFeatures(m_physical);
-    const FeatureExtensionSelection selection =
-        enableExtensionFeatures(m_features, supported, extension_properties);
+    enableOptionalFeatures(m_features, m_optional_features, supported, extension_properties,
+                           properties.apiVersion);
+    const FeatureExtensionSelection selection = enableExtensionFeatures(m_features, extension_properties);
     for (const std::string& name : selection.unavailable) {
-        LOG_WARN(LOG_TAG, "Device doesn't support the extension providing feature {}", name);
+        LOG_ERROR(LOG_TAG, "Device doesn't provide an extension for required feature {}", name);
+        suitable = false;
     }
     for (const char* extension : selection.extensions) {
         m_loaded_extensions.emplace(extension);
     }
+    enableSupportedExtensionFeatures(m_features, supported, m_loaded_extensions);
     for (const std::string& name : unsupportedFeatures(m_features, supported)) {
         LOG_ERROR(LOG_TAG, "Device doesn't support required feature {}", name);
         suitable = false;
     }
+    m_extensions = makeDeviceExtensions(m_loaded_extensions);
     return suitable;
 }
 
