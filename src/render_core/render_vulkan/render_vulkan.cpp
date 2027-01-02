@@ -6,8 +6,9 @@ import render.vulkan.common;
 namespace {
 constexpr auto LOG_MODULE = common::logger::Module::RenderVulkan;
 
-    constexpr auto LOG_TAG = common::logger::Module::RenderVulkan;
-auto createDevice(const render::vulkan::Instance& instance, vk::SurfaceKHR surface) -> render::vulkan::Device {
+constexpr auto LOG_TAG = common::logger::Module::RenderVulkan;
+auto createDevice(const render::vulkan::Instance& instance, vk::SurfaceKHR surface)
+    -> render::vulkan::Device {
     using namespace render::vulkan;
     auto physical = instance.EnumeratePhysicalDevices();
 
@@ -16,19 +17,19 @@ auto createDevice(const render::vulkan::Instance& instance, vk::SurfaceKHR surfa
         switch (properties.deviceType) {
             case vk::PhysicalDeviceType::eDiscreteGpu:
                 LOG_INFO(LOG_TAG, "设备类型：离散 GPU（独立显卡）, 设备名称：{}",
-                            std::string(properties.deviceName.data()));
+                         std::string(properties.deviceName.data()));
                 return Device(*instance, device, surface);
             case vk::PhysicalDeviceType::eIntegratedGpu:
                 LOG_INFO(LOG_TAG, "设备类型：集成 GPU（如 Intel UHD）设备名称：{}",
-                            std::string(properties.deviceName.data()));
+                         std::string(properties.deviceName.data()));
                 return Device(*instance, device, surface);
             case vk::PhysicalDeviceType::eVirtualGpu:
                 LOG_INFO(LOG_TAG, "设备类型：虚拟 GPU（如远程渲染）设备名称：{}",
-                            std::string(properties.deviceName.data()));
+                         std::string(properties.deviceName.data()));
                 return Device(*instance, device, surface);
             case vk::PhysicalDeviceType::eCpu:
                 LOG_INFO(LOG_TAG, "设备类型：CPU（软件模拟）设备名称：{}",
-                            std::string(properties.deviceName.data()));
+                         std::string(properties.deviceName.data()));
                 return Device(*instance, device, surface);
             default:
                 LOG_INFO(LOG_TAG, "设备类型：未知");
@@ -38,7 +39,7 @@ auto createDevice(const render::vulkan::Instance& instance, vk::SurfaceKHR surfa
     }
     throw std::runtime_error("no gpu device select");
 }
-}
+}  // namespace
 
 namespace render::vulkan {
 // TODO add setting

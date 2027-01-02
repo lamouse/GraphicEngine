@@ -35,7 +35,7 @@ auto wrapSurface(vk::Instance instance, const vk::Result result, const vk::Surfa
     }
     return render::vulkan::SurfaceKHR{surface, instance};
 }
-}
+}  // namespace
 
 namespace render::vulkan {
 auto createSurface(vk::Instance instance, const core::frontend::BaseWindow::WindowSystemInfo& wsi)

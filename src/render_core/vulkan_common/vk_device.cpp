@@ -41,7 +41,8 @@ Device::Device(vk::Instance instance, vk::PhysicalDevice physical, vk::SurfaceKH
     m_compute_queue = (*m_logical).getQueue(m_compute_family, 0);
 
     VmaVulkanFunctions functions{};
-    functions.vkGetInstanceProcAddr = vk::detail::defaultDispatchLoaderDynamic.vkGetInstanceProcAddr;
+    functions.vkGetInstanceProcAddr =
+        vk::detail::defaultDispatchLoaderDynamic.vkGetInstanceProcAddr;
     functions.vkGetDeviceProcAddr = vk::detail::defaultDispatchLoaderDynamic.vkGetDeviceProcAddr;
     const VmaAllocatorCreateInfo allocator_info = {
         .flags = VMA_ALLOCATOR_CREATE_EXTERNALLY_SYNCHRONIZED_BIT,
@@ -86,8 +87,8 @@ auto Device::getSuitability(bool requires_swapchain) -> bool {
     if (properties.apiVersion < required_version) {
         LOG_ERROR(LOG_TAG, "Device {} supports Vulkan {}.{}, but {}.{} is required",
                   properties.deviceName.data(), vk::apiVersionMajor(properties.apiVersion),
-                  vk::apiVersionMinor(properties.apiVersion),
-                  vk::apiVersionMajor(required_version), vk::apiVersionMinor(required_version));
+                  vk::apiVersionMinor(properties.apiVersion), vk::apiVersionMajor(required_version),
+                  vk::apiVersionMinor(required_version));
         suitable = false;
     }
 
@@ -116,7 +117,8 @@ auto Device::getSuitability(bool requires_swapchain) -> bool {
     const DeviceFeatures supported = querySupportedFeatures(m_physical);
     enableOptionalFeatures(m_features, m_optional_features, supported, extension_properties,
                            properties.apiVersion);
-    const FeatureExtensionSelection selection = enableExtensionFeatures(m_features, extension_properties);
+    const FeatureExtensionSelection selection =
+        enableExtensionFeatures(m_features, extension_properties);
     for (const std::string& name : selection.unavailable) {
         LOG_ERROR(LOG_TAG, "Device doesn't provide an extension for required feature {}", name);
         suitable = false;

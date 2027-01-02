@@ -12,6 +12,7 @@ add_library(${LIB_NAME} STATIC
     vulkan_common/vk_surface.cpp
     vulkan_common/vk_debug_callback.cpp
     vulkan_common/vk_device.cpp
+    render_vulkan/master_semaphore.cpp
 )
 
 target_sources(${LIB_NAME} PUBLIC
@@ -23,7 +24,7 @@ target_sources(${LIB_NAME} PUBLIC
     render_base.ixx
     render_core.ixx
     module.ixx
-
+    
     # render vulkan
     vulkan_common/vulkan_wrapper.ixx
     vulkan_common/vk_instance.ixx
@@ -32,6 +33,7 @@ target_sources(${LIB_NAME} PUBLIC
     vulkan_common/vk_features.ixx
     vulkan_common/vk_device.ixx
     vulkan_common/vk_common_module.ixx
+    render_vulkan/master_semaphore.ixx
     render_vulkan/vk_graphics.ixx
     render_vulkan/render_vulkan.ixx
     render_vulkan/module.ixx

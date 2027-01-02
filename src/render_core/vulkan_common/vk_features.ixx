@@ -47,7 +47,8 @@ consteval auto deviceExtensionStateMembers() -> std::vector<std::meta::info> {
 
     std::vector<std::meta::info> result;
     for (const std::string& name : names) {
-        result.push_back(std::meta::data_member_spec(^^bool, {.name = name}));
+        result.push_back(std::meta::data_member_spec(^^bool, {
+                                                                 .name = name}));
     }
     return result;
 }
@@ -126,9 +127,9 @@ auto enableOptionalFeatures(DeviceFeatures& enabled, const DeviceFeatures& optio
                             std::uint32_t api_version) -> void;
 
 /// Enables every supported feature flag whose providing extension is already enabled.
-auto enableSupportedExtensionFeatures(
-    DeviceFeatures& enabled, const DeviceFeatures& supported,
-    const std::set<std::string, std::less<>>& enabled_extensions) -> void;
+auto enableSupportedExtensionFeatures(DeviceFeatures& enabled, const DeviceFeatures& supported,
+                                      const std::set<std::string, std::less<>>& enabled_extensions)
+    -> void;
 
 /// Creates the extension state from the extensions that will be enabled on the logical device.
 auto makeDeviceExtensions(const std::set<std::string, std::less<>>& enabled_extensions)
@@ -223,7 +224,8 @@ consteval auto sameType(std::meta::info lhs, std::meta::info rhs) -> bool {
 }
 
 /// True for vk::PhysicalDeviceFeatures, the Vulkan 1.0 core features. Unlike the other members
-/// of DeviceFeatures it isn't chained through pNext but stored in PhysicalDeviceFeatures2::features.
+/// of DeviceFeatures it isn't chained through pNext but stored in
+/// PhysicalDeviceFeatures2::features.
 consteval auto isCoreFeatures(std::meta::info type) -> bool {
     return sameType(type, ^^vk::PhysicalDeviceFeatures);
 }
@@ -407,10 +409,11 @@ auto enableExtensionFeatures(DeviceFeatures& features,
     FeatureExtensionSelection result;
     template for (constexpr std::meta::info member : [:MEMBERS:]) {
         using Struct = [:std::meta::type_of(member):];
-        static_assert(detail::isCoreFeatures(std::meta::type_of(member)) ||
-                          detail::feature_traits<Struct>::core_version != 0 ||
-                          !detail::feature_traits<Struct>::extensions.empty(),
-                      "Vulkan feature struct is neither versioned core nor provided by an extension");
+        static_assert(
+            detail::isCoreFeatures(std::meta::type_of(member)) ||
+                detail::feature_traits<Struct>::core_version != 0 ||
+                !detail::feature_traits<Struct>::extensions.empty(),
+            "Vulkan feature struct is neither versioned core nor provided by an extension");
         if constexpr (!detail::isCoreFeatures(std::meta::type_of(member)) &&
                       detail::feature_traits<Struct>::core_version == 0) {
             auto& requested = features.[:member:];
@@ -442,45 +445,41 @@ auto enableOptionalFeatures(DeviceFeatures& enabled, const DeviceFeatures& optio
     template for (constexpr std::meta::info member : [:MEMBERS:]) {
         using Struct = [:std::meta::type_of(member):];
         if constexpr (detail::isCoreFeatures(std::meta::type_of(member))) {
-            detail::mergeSupportedOptionalFlags(enabled.[:member:], optional.[:member:],
-                                                supported.[:member:]);
+            detail::mergeSupportedOptionalFlags(
+                enabled.[:member:], optional.[:member:], supported.[:member:]);
         } else if constexpr (detail::feature_traits<Struct>::core_version != 0) {
             if (api_version >= detail::feature_traits<Struct>::core_version) {
-                detail::mergeSupportedOptionalFlags(enabled.[:member:], optional.[:member:],
-                                                    supported.[:member:]);
+                detail::mergeSupportedOptionalFlags(
+                    enabled.[:member:], optional.[:member:], supported.[:member:]);
             }
         } else {
-            const bool has_available_provider =
-                std::ranges::any_of(detail::feature_traits<Struct>::extensions,
-                                    [&](const char* extension) {
-                                        return detail::extensionSupported(available_extensions,
-                                                                          extension);
-                                    });
+            const bool has_available_provider = std::ranges::any_of(
+                detail::feature_traits<Struct>::extensions, [&](const char* extension) {
+                    return detail::extensionSupported(available_extensions, extension);
+                });
             if (has_available_provider) {
-                detail::mergeSupportedOptionalFlags(enabled.[:member:], optional.[:member:],
-                                                    supported.[:member:]);
+                detail::mergeSupportedOptionalFlags(
+                    enabled.[:member:], optional.[:member:], supported.[:member:]);
             }
         }
     }
 }
 
-auto enableSupportedExtensionFeatures(
-    DeviceFeatures& enabled, const DeviceFeatures& supported,
-    const std::set<std::string, std::less<>>& enabled_extensions) -> void {
+auto enableSupportedExtensionFeatures(DeviceFeatures& enabled, const DeviceFeatures& supported,
+                                      const std::set<std::string, std::less<>>& enabled_extensions)
+    -> void {
     constexpr auto MEMBERS = std::meta::reflect_constant_array(std::meta::nonstatic_data_members_of(
         ^^DeviceFeatures, std::meta::access_context::unchecked()));
     template for (constexpr std::meta::info member : [:MEMBERS:]) {
         using Struct = [:std::meta::type_of(member):];
         if constexpr (!detail::isCoreFeatures(std::meta::type_of(member)) &&
                       detail::feature_traits<Struct>::core_version == 0) {
-            const bool extension_enabled =
-                std::ranges::any_of(detail::feature_traits<Struct>::extensions,
-                                    [&](const char* extension) {
-                                        return enabled_extensions.contains(extension);
-                                    });
+            const bool extension_enabled = std::ranges::any_of(
+                detail::feature_traits<Struct>::extensions,
+                [&](const char* extension) { return enabled_extensions.contains(extension); });
             if (extension_enabled) {
-                detail::mergeSupportedOptionalFlags(enabled.[:member:], supported.[:member:],
-                                                    supported.[:member:]);
+                detail::mergeSupportedOptionalFlags(
+                    enabled.[:member:], supported.[:member:], supported.[:member:]);
             }
         }
     }

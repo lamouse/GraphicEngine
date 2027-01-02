@@ -236,6 +236,57 @@ class Instance : public wrapper::Handle<vk::Instance, wrapper::NoOwner> {
             const vk::DebugReportCallbackCreateInfoEXT& create_info) const -> DebugReportCallback;
 };
 
+class Semaphore : public wrapper::Handle<vk::Semaphore, vk::Device> {
+        using Handle<vk::Semaphore, vk::Device>::Handle;
+
+    public:
+        /// Set object name.
+        void SetObjectNameEXT(const char* name) const;
+
+        [[nodiscard]] auto getCounter() const -> u64 {
+            return owner.getSemaphoreCounterValue(handle);
+        }
+
+        /**
+         * Waits for a timeline semaphore on the host.
+         *
+         * @param value   Value to wait
+         * @param timeout Time in nanoseconds to timeout
+         * @return        True on successful wait, false on timeout
+         */
+        [[nodiscard]] auto Wait(u64 value, u64 timeout = std::numeric_limits<u64>::max()) const
+            -> bool {
+            switch (auto result = owner.waitSemaphores(
+                        vk::SemaphoreWaitInfo().setSemaphores(handle).setValues(value), timeout)) {
+                case vk::Result::eSuccess:
+                    return true;
+                case vk::Result::eTimeout:
+                    return false;
+                default:
+                    throw VulkanException(result);
+            }
+        }
+};
+
+class Fence : public wrapper::Handle<vk::Fence, vk::Device> {
+        using Handle<vk::Fence, vk::Device>::Handle;
+
+    public:
+        /// Set object name.
+        void SetObjectNameEXT(const char* name) const;
+
+        [[nodiscard]] auto Wait(u64 timeout = std::numeric_limits<u64>::max()) const noexcept
+            -> vk::Result {
+            return owner.waitForFences(handle, true, timeout);
+        }
+
+        [[nodiscard]] auto GetStatus() const noexcept -> vk::Result {
+            return owner.getFenceStatus(handle);
+        }
+
+        void Reset() const { owner.resetFences(handle); }
+};
+
 class LogicDevice : public wrapper::Handle<vk::Device, wrapper::NoOwner> {
         using Handle<vk::Device, wrapper::NoOwner>::Handle;
 
@@ -244,6 +295,9 @@ class LogicDevice : public wrapper::Handle<vk::Device, wrapper::NoOwner> {
                            const std::vector<vk::DeviceQueueCreateInfo>& queues_ci,
                            const std::vector<const char*>& enabled_extensions, const void* next)
             -> LogicDevice;
+        [[nodiscard]] auto createFence(const vk::FenceCreateInfo& ci) const -> Fence;
+        [[nodiscard]] auto createSemaphore(const vk::SemaphoreCreateInfo& ci) const -> Semaphore;
+        [[nodiscard]] auto createSemaphore() const -> Semaphore;
 };
 
 }  // namespace render::vulkan

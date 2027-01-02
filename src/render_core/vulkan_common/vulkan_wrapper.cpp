@@ -106,6 +106,14 @@ auto Instance::CreateDebugReportCallback(
     return DebugReportCallback(object, handle);
 }
 
+void Semaphore::SetObjectNameEXT(const char* name) const {
+    SetObjectName(owner, handle.operator VkSemaphore(), vk::ObjectType::eSemaphore, name);
+}
+
+void Fence::SetObjectNameEXT(const char* name) const {
+    SetObjectName(owner, handle.operator VkFence(), vk::ObjectType::eFence, name);
+}
+
 auto LogicDevice::Create(vk::PhysicalDevice physical_device,
                          const std::vector<vk::DeviceQueueCreateInfo>& queues_ci,
                          const std::vector<const char*>& enabled_extensions, const void* next)
@@ -119,6 +127,20 @@ auto LogicDevice::Create(vk::PhysicalDevice physical_device,
     });
     vk::detail::defaultDispatchLoaderDynamic.init(device);
     return LogicDevice(device, wrapper::NoOwner{});
+}
+
+auto LogicDevice::createFence(const vk::FenceCreateInfo& ci) const -> Fence {
+    auto fence = handle.createFence(ci);
+    return Fence{fence, handle};
+}
+
+auto LogicDevice::createSemaphore(const vk::SemaphoreCreateInfo& ci) const -> Semaphore {
+    vk::Semaphore object = handle.createSemaphore(ci);
+    return Semaphore(object, handle);
+}
+auto LogicDevice::createSemaphore() const -> Semaphore {
+    auto semaphore = handle.createSemaphore(vk::SemaphoreCreateInfo{});
+    return Semaphore(semaphore, handle);
 }
 
 }  // namespace render::vulkan

@@ -13,6 +13,7 @@ class Device {
 
         /// Returns the main graphics queue.
         [[nodiscard]] auto getGraphicsQueue() const -> vk::Queue { return m_graphics_queue; }
+        [[nodiscard]] auto logical() const -> const LogicDevice& { return m_logical; }
 
         /// Returns the main present queue.
         [[nodiscard]] auto getPresentQueue() const -> vk::Queue { return m_present_queue; }
@@ -41,7 +42,6 @@ class Device {
         [[nodiscard]] auto hasTimelineSemaphore() const -> bool {
             return m_features.vulkan12.timelineSemaphore != 0;
         }
-
 
     private:
         /// Required extensions: a device missing any listed extension is rejected.
@@ -87,9 +87,7 @@ class Device {
         /// Required feature flags: a requested flag unsupported by the device rejects it.
         /// Extension names are derived from the corresponding PhysicalDevice*Features struct.
         DeviceFeatures m_features{
-            .vulkan12 = {
-                .timelineSemaphore = vk::True
-            },
+            .vulkan12 = {.timelineSemaphore = vk::True},
             .vulkan13 = {.dynamicRendering = vk::True},
 
         };
