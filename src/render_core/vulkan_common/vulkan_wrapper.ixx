@@ -210,6 +210,7 @@ inline void check(vk::Result result) {
 using DebugUtilsMessenger = wrapper::Handle<vk::DebugUtilsMessengerEXT, vk::Instance>;
 using DebugReportCallback = wrapper::Handle<vk::DebugReportCallbackEXT, vk::Instance>;
 using SurfaceKHR = wrapper::Handle<vk::SurfaceKHR, vk::Instance>;
+using CommandBuffers = wrapper::PoolAllocations<vk::CommandBuffer, vk::CommandPool>;
 
 class Instance : public wrapper::Handle<vk::Instance, wrapper::NoOwner> {
         using Handle<vk::Instance, wrapper::NoOwner>::Handle;
@@ -414,6 +415,18 @@ class Fence : public wrapper::Handle<vk::Fence, vk::Device> {
         void Reset() const { owner.resetFences(handle); }
 };
 
+class VulkanCommandPool : public wrapper::Handle<vk::CommandPool, vk::Device> {
+        using Handle<vk::CommandPool, vk::Device>::Handle;
+
+    public:
+        [[nodiscard]] auto Allocate(std::size_t num_buffers,
+                                    vk::CommandBufferLevel level =
+                                        vk::CommandBufferLevel::ePrimary) const -> CommandBuffers;
+
+        /// Set object name.
+        void SetObjectNameEXT(const char* name) const;
+};
+
 class LogicDevice : public wrapper::Handle<vk::Device, wrapper::NoOwner> {
         using Handle<vk::Device, wrapper::NoOwner>::Handle;
 
@@ -425,6 +438,8 @@ class LogicDevice : public wrapper::Handle<vk::Device, wrapper::NoOwner> {
         [[nodiscard]] auto createFence(const vk::FenceCreateInfo& ci) const -> Fence;
         [[nodiscard]] auto createSemaphore(const vk::SemaphoreCreateInfo& ci) const -> Semaphore;
         [[nodiscard]] auto createSemaphore() const -> Semaphore;
+                [[nodiscard]] auto createCommandPool(const vk::CommandPoolCreateInfo& ci) const
+            -> VulkanCommandPool;
 };
 
 }  // namespace render::vulkan

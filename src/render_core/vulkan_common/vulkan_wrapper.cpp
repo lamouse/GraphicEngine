@@ -146,6 +146,28 @@ void Fence::SetObjectNameEXT(const char* name) const {
     SetObjectName(owner, handle.operator VkFence(), vk::ObjectType::eFence, name);
 }
 
+auto VulkanCommandPool::Allocate(std::size_t num_buffers, vk::CommandBufferLevel level) const
+    -> CommandBuffers {
+    const vk::CommandBufferAllocateInfo ai{
+        .commandPool = handle,
+        .level = level,
+        .commandBufferCount = static_cast<uint32_t>(num_buffers)};
+
+    std::vector<vk::CommandBuffer> command_buffers(num_buffers);
+    switch (const vk::Result result = owner.allocateCommandBuffers(&ai, command_buffers.data())) {
+        case vk::Result::eSuccess:
+            return CommandBuffers(std::move(command_buffers), owner, handle);
+        case vk::Result::eErrorOutOfPoolMemory:
+            return {};
+        default:
+            throw VulkanException(result);
+    }
+}
+
+void VulkanCommandPool::SetObjectNameEXT(const char* name) const {
+    SetObjectName(owner, handle.operator VkCommandPool(), vk::ObjectType::eCommandPool, name);
+}
+
 auto LogicDevice::Create(vk::PhysicalDevice physical_device,
                          const std::vector<vk::DeviceQueueCreateInfo>& queues_ci,
                          const std::vector<const char*>& enabled_extensions, const void* next)
@@ -173,6 +195,11 @@ auto LogicDevice::createSemaphore(const vk::SemaphoreCreateInfo& ci) const -> Se
 auto LogicDevice::createSemaphore() const -> Semaphore {
     auto semaphore = handle.createSemaphore(vk::SemaphoreCreateInfo{});
     return Semaphore(semaphore, handle);
+}
+
+[[nodiscard]] auto LogicDevice::createCommandPool(const vk::CommandPoolCreateInfo& ci) const
+    -> VulkanCommandPool {
+    return VulkanCommandPool{handle.createCommandPool(ci), handle};
 }
 
 }  // namespace render::vulkan

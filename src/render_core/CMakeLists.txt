@@ -15,6 +15,7 @@ add_library(${LIB_NAME} STATIC
     render_vulkan/master_semaphore.cpp
     vulkan_common/vk_memory_allocator.cpp
     render_vulkan/resource_pool.cpp
+    render_vulkan/vk_command_pool.cpp
 )
 
 target_sources(${LIB_NAME} PUBLIC
@@ -38,6 +39,7 @@ target_sources(${LIB_NAME} PUBLIC
     vulkan_common/vk_common_module.ixx
     render_vulkan/master_semaphore.ixx
     render_vulkan/resource_pool.ixx
+    render_vulkan/vk_command_pool.ixx
     render_vulkan/vk_graphics.ixx
     render_vulkan/render_vulkan.ixx
     render_vulkan/module.ixx

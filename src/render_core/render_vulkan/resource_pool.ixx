@@ -1,4 +1,4 @@
-export module render.vulkan:resource;
+export module render.vulkan:resource_pool;
 import common.types;
 import :sync_semaphore;
 export namespace render::vulkan {

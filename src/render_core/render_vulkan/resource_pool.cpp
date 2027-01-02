@@ -1,7 +1,7 @@
 module;
 module render.vulkan;
 import std;
-import :resource;
+import :resource_pool;
 namespace render::vulkan{
     ResourcePool::ResourcePool(MasterSemaphore& master_semaphore, std::size_t grow_step)
     : m_master_semaphore{master_semaphore}, m_grow_step{grow_step} {}
