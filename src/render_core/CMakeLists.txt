@@ -13,6 +13,7 @@ add_library(${LIB_NAME} STATIC
     vulkan_common/vk_debug_callback.cpp
     vulkan_common/vk_device.cpp
     render_vulkan/master_semaphore.cpp
+    vulkan_common/vk_memory_allocator.cpp
 )
 
 target_sources(${LIB_NAME} PUBLIC
@@ -27,6 +28,7 @@ target_sources(${LIB_NAME} PUBLIC
     
     # render vulkan
     vulkan_common/vulkan_wrapper.ixx
+    vulkan_common/vk_memory_allocator.ixx
     vulkan_common/vk_instance.ixx
     vulkan_common/vk_debug_callback.ixx
     vulkan_common/vk_surface.ixx

@@ -5,3 +5,4 @@ export import :debug_callback;
 export import :surface;
 export import :features;
 export import :device;
+export import :memory_allocator;

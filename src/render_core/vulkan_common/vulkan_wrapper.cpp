@@ -106,8 +106,40 @@ auto Instance::CreateDebugReportCallback(
     return DebugReportCallback(object, handle);
 }
 
+void RAIIVKImage::SetObjectNameEXT(const char* name) const {
+    SetObjectName(m_owner, m_handle.operator VkImage(), vk::ObjectType::eImage, name);
+}
+
+void RAIIVKImage::Release() const noexcept {
+    if (m_handle) {
+        vmaDestroyImage(m_allocator, m_handle, m_allocation);
+    }
+}
+
 void Semaphore::SetObjectNameEXT(const char* name) const {
     SetObjectName(owner, handle.operator VkSemaphore(), vk::ObjectType::eSemaphore, name);
+}
+
+void RAIIVKBuffer::Flush() const {
+    if (!is_coherent) {
+        vmaFlushAllocation(allocator, allocation, 0, VK_WHOLE_SIZE);
+    }
+}
+
+void RAIIVKBuffer::Invalidate() const {
+    if (!is_coherent) {
+        vmaInvalidateAllocation(allocator, allocation, 0, VK_WHOLE_SIZE);
+    }
+}
+
+void RAIIVKBuffer::SetObjectNameEXT(const char* name) const {
+    SetObjectName(owner, handle, vk::ObjectType::eBuffer, name);
+}
+
+void RAIIVKBuffer::Release() const noexcept {
+    if (handle) {
+        vmaDestroyBuffer(allocator, handle, allocation);
+    }
 }
 
 void Fence::SetObjectNameEXT(const char* name) const {

@@ -14,6 +14,16 @@ class Device {
         /// Returns the main graphics queue.
         [[nodiscard]] auto getGraphicsQueue() const -> vk::Queue { return m_graphics_queue; }
         [[nodiscard]] auto logical() const -> const LogicDevice& { return m_logical; }
+        [[nodiscard]] auto getPhysical() const -> vk::PhysicalDevice { return m_physical; }
+        [[nodiscard]] auto getAllocator() const -> VmaAllocator { return m_allocator; }
+        [[nodiscard]] auto hasDebuggingToolAttached() const -> bool {
+            for (const vk::PhysicalDeviceToolProperties& tool : m_physical.getToolProperties()) {
+                if (tool.purposes & vk::ToolPurposeFlagBits::eDebugMarkersEXT) {
+                    return true;
+                }
+            }
+            return false;
+        }
 
         /// Returns the main present queue.
         [[nodiscard]] auto getPresentQueue() const -> vk::Queue { return m_present_queue; }

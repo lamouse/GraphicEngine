@@ -236,6 +236,133 @@ class Instance : public wrapper::Handle<vk::Instance, wrapper::NoOwner> {
             const vk::DebugReportCallbackCreateInfoEXT& create_info) const -> DebugReportCallback;
 };
 
+class RAIIVKImage {
+    public:
+        explicit RAIIVKImage(vk::Image handle_, vk::ImageUsageFlags usage_, vk::Device owner_,
+                       VmaAllocator allocator_, VmaAllocation allocation_) noexcept
+            : m_handle{handle_},
+              m_usage{usage_},
+              m_owner{owner_},
+              m_allocator{allocator_},
+              m_allocation{allocation_} {}
+        RAIIVKImage() = default;
+
+        RAIIVKImage(const RAIIVKImage&) = delete;
+        auto operator=(const RAIIVKImage&) -> RAIIVKImage& = delete;
+
+        RAIIVKImage(RAIIVKImage&& rhs) noexcept
+            : m_handle{std::exchange(rhs.m_handle, nullptr)},
+              m_usage{rhs.m_usage},
+              m_owner{rhs.m_owner},
+              m_allocator{rhs.m_allocator},
+              m_allocation{rhs.m_allocation} {}
+
+        auto operator=(RAIIVKImage&& rhs) noexcept -> RAIIVKImage& {
+            Release();
+            m_handle = std::exchange(rhs.m_handle, nullptr);
+            m_usage = rhs.m_usage;
+            m_owner = rhs.m_owner;
+            m_allocator = rhs.m_allocator;
+            m_allocation = rhs.m_allocation;
+            return *this;
+        }
+
+        ~RAIIVKImage() noexcept { Release(); }
+
+        auto operator*() const noexcept -> vk::Image { return m_handle; }
+
+        void reset() noexcept {
+            Release();
+            m_handle = nullptr;
+        }
+
+        explicit operator bool() const noexcept { return m_handle != nullptr; }
+
+        void SetObjectNameEXT(const char* name) const;
+
+        [[nodiscard]] auto usageFlags() const noexcept -> vk::ImageUsageFlags { return m_usage; }
+
+    private:
+        void Release() const noexcept;
+
+        vk::Image m_handle = nullptr;
+        vk::ImageUsageFlags m_usage;
+        vk::Device m_owner = nullptr;
+        VmaAllocator m_allocator = nullptr;
+        VmaAllocation m_allocation = nullptr;
+};
+
+class RAIIVKBuffer {
+    public:
+        explicit RAIIVKBuffer(vk::Buffer handle_, vk::Device owner_, VmaAllocator allocator_,
+                        VmaAllocation allocation_, std::span<u8> mapped_,
+                        bool is_coherent_) noexcept
+            : handle{handle_},
+              owner{owner_},
+              allocator{allocator_},
+              allocation{allocation_},
+              mapped{mapped_},
+              is_coherent{is_coherent_} {}
+        RAIIVKBuffer() = default;
+
+        RAIIVKBuffer(const RAIIVKBuffer&) = delete;
+        auto operator=(const RAIIVKBuffer&) -> RAIIVKBuffer& = delete;
+
+        RAIIVKBuffer(RAIIVKBuffer&& rhs) noexcept
+            : handle{std::exchange(rhs.handle, nullptr)},
+              owner{rhs.owner},
+              allocator{rhs.allocator},
+              allocation{rhs.allocation},
+              mapped{rhs.mapped},
+              is_coherent{rhs.is_coherent} {}
+
+        auto operator=(RAIIVKBuffer&& rhs) noexcept -> RAIIVKBuffer& {
+            Release();
+            handle = std::exchange(rhs.handle, nullptr);
+            owner = rhs.owner;
+            allocator = rhs.allocator;
+            allocation = rhs.allocation;
+            mapped = rhs.mapped;
+            is_coherent = rhs.is_coherent;
+            return *this;
+        }
+
+        ~RAIIVKBuffer() noexcept { Release(); }
+
+        auto operator*() const noexcept -> vk::Buffer { return handle; }
+
+        void reset() noexcept {
+            Release();
+            handle = nullptr;
+        }
+
+        explicit operator bool() const noexcept { return handle != nullptr; }
+
+        /// Returns the host mapped memory, an empty span otherwise.
+        auto Mapped() noexcept -> std::span<u8> { return mapped; }
+
+        [[nodiscard]] auto Mapped() const noexcept -> std::span<const u8> { return mapped; }
+
+        /// Returns true if the buffer is mapped to the host.
+        [[nodiscard]] auto IsHostVisible() const noexcept -> bool { return !mapped.empty(); }
+
+        void Flush() const;
+
+        void Invalidate() const;
+
+        void SetObjectNameEXT(const char* name) const;
+
+    private:
+        void Release() const noexcept;
+
+        VkBuffer handle = nullptr;
+        VkDevice owner = nullptr;
+        VmaAllocator allocator = nullptr;
+        VmaAllocation allocation = nullptr;
+        std::span<u8> mapped;
+        bool is_coherent = false;
+};
+
 class Semaphore : public wrapper::Handle<vk::Semaphore, vk::Device> {
         using Handle<vk::Semaphore, vk::Device>::Handle;
 
