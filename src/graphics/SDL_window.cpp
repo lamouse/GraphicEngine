@@ -19,27 +19,27 @@ void process_mouse_press(SDL_Event e, core::input::Mouse* mouse) {
     switch (e.button.button) {
         case SDL_BUTTON_LEFT: {
             mouse->PressMouseButton(input::MouseButton::Left);
-            mouse->PressButton({.x=e.motion.x, .y=e.motion.y}, input::MouseButton::Left);
+            mouse->PressButton({.x = e.motion.x, .y = e.motion.y}, input::MouseButton::Left);
             break;
         }
         case SDL_BUTTON_RIGHT: {
             mouse->PressMouseButton(input::MouseButton::Right);
-            mouse->PressButton({.x=e.motion.x, .y=e.motion.y}, input::MouseButton::Right);
+            mouse->PressButton({.x = e.motion.x, .y = e.motion.y}, input::MouseButton::Right);
             break;
         }
         case SDL_BUTTON_MIDDLE: {
             mouse->PressMouseButton(input::MouseButton::Middle);
-            mouse->PressButton({.x=e.motion.x, .y=e.motion.y}, input::MouseButton::Middle);
+            mouse->PressButton({.x = e.motion.x, .y = e.motion.y}, input::MouseButton::Middle);
             break;
         }
         case SDL_BUTTON_X1: {
             mouse->PressMouseButton(input::MouseButton::Forward);
-            mouse->PressButton({.x=e.motion.x, .y=e.motion.y}, input::MouseButton::Forward);
+            mouse->PressButton({.x = e.motion.x, .y = e.motion.y}, input::MouseButton::Forward);
             break;
         }
         case SDL_BUTTON_X2: {
             mouse->PressMouseButton(input::MouseButton::Backward);
-            mouse->PressButton({.x=e.motion.x, .y=e.motion.y}, input::MouseButton::Backward);
+            mouse->PressButton({.x = e.motion.x, .y = e.motion.y}, input::MouseButton::Backward);
             break;
         }
         default:

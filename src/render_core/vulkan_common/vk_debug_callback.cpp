@@ -16,25 +16,26 @@ debugCallback(vk::DebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
     -> vk::Bool32 {
     switch (messageSeverity) {
         case vk::DebugUtilsMessageSeverityFlagBitsEXT::eWarning: {
-            LOG_WARN(LOG_MODULE ,"validation layer: {}", pCallbackData->pMessage);
+            LOG_WARN(LOG_MODULE, "validation layer: {}", pCallbackData->pMessage);
             break;
         }
         case vk::DebugUtilsMessageSeverityFlagBitsEXT::eVerbose:
         case vk::DebugUtilsMessageSeverityFlagBitsEXT::eInfo: {
-            LOG_DEBUG(LOG_MODULE ,"validation layer: {}", pCallbackData->pMessage);
+            LOG_DEBUG(LOG_MODULE, "validation layer: {}", pCallbackData->pMessage);
             break;
         }
         case vk::DebugUtilsMessageSeverityFlagBitsEXT::eError: {
-            LOG_ERROR(LOG_MODULE ,"validation layer: {}", pCallbackData->pMessage);
+            LOG_ERROR(LOG_MODULE, "validation layer: {}", pCallbackData->pMessage);
             break;
         }
         default:
-            LOG_ERROR(LOG_MODULE, "validation layer unknow messageSeverity: {}", pCallbackData->pMessage);
+            LOG_ERROR(LOG_MODULE, "validation layer unknow messageSeverity: {}",
+                      pCallbackData->pMessage);
     }
 
     return vk::False;
 }
-}
+}  // namespace
 
 namespace render::vulkan {
 auto createDebugMessenger(::vk::Instance instance) -> DebugUtilsMessenger {

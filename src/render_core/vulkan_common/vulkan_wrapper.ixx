@@ -236,4 +236,14 @@ class Instance : public wrapper::Handle<vk::Instance, wrapper::NoOwner> {
             const vk::DebugReportCallbackCreateInfoEXT& create_info) const -> DebugReportCallback;
 };
 
+class LogicDevice : public wrapper::Handle<vk::Device, wrapper::NoOwner> {
+        using Handle<vk::Device, wrapper::NoOwner>::Handle;
+
+    public:
+        static auto Create(vk::PhysicalDevice physical_device,
+                           const std::vector<vk::DeviceQueueCreateInfo>& queues_ci,
+                           const std::vector<const char*>& enabled_extensions, const void* next)
+            -> LogicDevice;
+};
+
 }  // namespace render::vulkan

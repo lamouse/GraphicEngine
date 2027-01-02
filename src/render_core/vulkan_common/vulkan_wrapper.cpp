@@ -106,4 +106,19 @@ auto Instance::CreateDebugReportCallback(
     return DebugReportCallback(object, handle);
 }
 
+auto LogicDevice::Create(vk::PhysicalDevice physical_device,
+                         const std::vector<vk::DeviceQueueCreateInfo>& queues_ci,
+                         const std::vector<const char*>& enabled_extensions, const void* next)
+    -> LogicDevice {
+    auto device = physical_device.createDevice(vk::DeviceCreateInfo{
+        .pNext = next,
+        .queueCreateInfoCount = static_cast<uint32_t>(std::size(queues_ci)),
+        .pQueueCreateInfos = std::data(queues_ci),
+        .enabledExtensionCount = static_cast<uint32_t>(std::size(enabled_extensions)),
+        .ppEnabledExtensionNames = std::data(enabled_extensions),
+    });
+    vk::detail::defaultDispatchLoaderDynamic.init(device);
+    return LogicDevice(device, wrapper::NoOwner{});
+}
+
 }  // namespace render::vulkan

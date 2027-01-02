@@ -9,12 +9,12 @@ module render.vulkan.common;
 
 import :surface;
 
-namespace{
+namespace {
 constexpr auto LOG_MODULE = common::logger::Module::RenderVulkan;
 }
 
 namespace render::vulkan {
-    auto createSurface(vk::Instance instance, const core::frontend::BaseWindow::WindowSystemInfo& wsi)
+auto createSurface(vk::Instance instance, const core::frontend::BaseWindow::WindowSystemInfo& wsi)
     -> SurfaceKHR {
     VkSurfaceKHR unsafe_surface = nullptr;
 
@@ -44,7 +44,7 @@ namespace render::vulkan {
         };
         auto result = vkCreateMetalSurfaceEXT(instance, &macos_ci, nullptr, &unsafe_surface);
         if (result != VK_SUCCESS) {
-              LOG_ERROR(LOG_MODULE, "Failed to initialize Metal surface");
+            LOG_ERROR(LOG_MODULE, "Failed to initialize Metal surface");
             throw std::runtime_error("Failed to create Metal surface");
         }
         return SurfaceKHR{unsafe_surface, instance};
@@ -59,8 +59,7 @@ namespace render::vulkan {
         if (!vkCreateAndroidSurfaceKHR ||
             vkCreateAndroidSurfaceKHR(*instance, &android_ci, nullptr, &unsafe_surface) !=
                 VK_SUCCESS) {
-            LOG_ERROR(LOG_MODULE,
-                      "Failed to initialize Android surface");
+            LOG_ERROR(LOG_MODULE, "Failed to initialize Android surface");
             throw vk::Exception(VK_ERROR_INITIALIZATION_FAILED);
         }
     }
@@ -95,4 +94,4 @@ namespace render::vulkan {
 #endif
     return SurfaceKHR{unsafe_surface, instance};
 }
-}
+}  // namespace render::vulkan
