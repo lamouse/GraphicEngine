@@ -12,6 +12,7 @@ add_library(${LIB_NAME} STATIC
     vulkan_common/vk_instance.cpp
     vulkan_common/vk_surface.cpp
     vulkan_common/vk_debug_callback.cpp
+    vulkan_common/vk_device.cpp
 )
 
 target_sources(${LIB_NAME} PUBLIC
@@ -29,6 +30,8 @@ target_sources(${LIB_NAME} PUBLIC
     vulkan_common/vk_instance.ixx
     vulkan_common/vk_debug_callback.ixx
     vulkan_common/vk_surface.ixx
+    vulkan_common/vk_features.ixx
+    vulkan_common/vk_device.ixx
     vulkan_common/vk_common_module.ixx
     render_vulkan/vk_graphics.ixx
     render_vulkan/render_vulkan.ixx

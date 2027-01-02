@@ -112,11 +112,11 @@ auto createInstance(uint32_t required_version, core::frontend::WindowSystemType 
         throw std::runtime_error("Required Vulkan version is not available");
     }
 
-    constexpr ::vk::ApplicationInfo appInfo{.pApplicationName = "graphics",
-                                            .applicationVersion = vk::ApiVersion10,
-                                            .pEngineName = "No Engine",
-                                            .engineVersion = vk::ApiVersion10,
-                                            .apiVersion = vk::ApiVersion13};
+    const ::vk::ApplicationInfo appInfo{.pApplicationName = "graphics",
+                                        .applicationVersion = vk::ApiVersion10,
+                                        .pEngineName = "No Engine",
+                                        .engineVersion = vk::ApiVersion10,
+                                        .apiVersion = required_version};
     return Instance::Create(appInfo, layers, extensions);
 }
 }  // namespace render::vulkan
