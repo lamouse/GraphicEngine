@@ -17,6 +17,7 @@ add_library(${LIB_NAME} STATIC
     render_vulkan/resource_pool.cpp
     render_vulkan/vk_command_pool.cpp
     render_vulkan/vk_state_tracker.cpp
+    pipeline_dynamic_state.cpp
 )
 
 target_sources(${LIB_NAME} PUBLIC

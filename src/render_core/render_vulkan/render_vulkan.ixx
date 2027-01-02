@@ -24,8 +24,9 @@ class RendererVulkan final : public RenderBase {
         Instance m_instance;
         DebugUtilsMessenger m_debug_messenger;
         SurfaceKHR m_surface;
-        Device device;
-        MemoryAllocator memory_allocator;
+        Device m_device;
+        MemoryAllocator m_memory_allocator;
+        StateTracker m_state_tracker;
         VulkanGraphics m_vulkan_graphics;
 };
 }  // namespace render::vulkan

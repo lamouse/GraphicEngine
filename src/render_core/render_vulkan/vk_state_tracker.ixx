@@ -3,7 +3,7 @@ import render;
 import common.utils;
 import common.types;
 import std;
-namespace render::vulkan {
+export namespace render::vulkan {
 namespace Dirty {
 enum Flags : u8 {
     ColorBlendEnable = 0,
