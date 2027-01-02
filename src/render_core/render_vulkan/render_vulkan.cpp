@@ -48,7 +48,8 @@ RendererVulkan::RendererVulkan(core::frontend::BaseWindow* window) try
       m_instance(createInstance(vk::ApiVersion14, window->getWindowSystemInfo().type, true)),
       m_debug_messenger(true ? createDebugMessenger(*m_instance) : DebugUtilsMessenger{}),
       m_surface(createSurface(*m_instance, window->getWindowSystemInfo())),
-      device(createDevice(m_instance, *m_surface)) {
+      device(createDevice(m_instance, *m_surface)),
+      memory_allocator(device) {
 } catch (const std::exception& e) {
     LOG_ERROR(LOG_MODULE, "RendererVulkan constructor failed: {}", e.what());
     throw;

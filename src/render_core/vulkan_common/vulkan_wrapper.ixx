@@ -239,7 +239,7 @@ class Instance : public wrapper::Handle<vk::Instance, wrapper::NoOwner> {
 class RAIIVKImage {
     public:
         explicit RAIIVKImage(vk::Image handle_, vk::ImageUsageFlags usage_, vk::Device owner_,
-                       VmaAllocator allocator_, VmaAllocation allocation_) noexcept
+                             VmaAllocator allocator_, VmaAllocation allocation_) noexcept
             : m_handle{handle_},
               m_usage{usage_},
               m_owner{owner_},
@@ -295,8 +295,8 @@ class RAIIVKImage {
 class RAIIVKBuffer {
     public:
         explicit RAIIVKBuffer(vk::Buffer handle_, vk::Device owner_, VmaAllocator allocator_,
-                        VmaAllocation allocation_, std::span<u8> mapped_,
-                        bool is_coherent_) noexcept
+                              VmaAllocation allocation_, std::span<u8> mapped_,
+                              bool is_coherent_) noexcept
             : handle{handle_},
               owner{owner_},
               allocator{allocator_},

@@ -4,7 +4,7 @@ module render.vulkan;
 
 import :sync_semaphore;
 namespace {
-    constexpr auto LOG_TAG = common::logger::Module::RenderVulkan;
+constexpr auto LOG_TAG = common::logger::Module::RenderVulkan;
 constexpr u64 FENCE_RESERVE_SIZE = 8;
 constexpr std::array<vk::PipelineStageFlags, 2> wait_stage_masks{
     ::vk::PipelineStageFlagBits::eAllCommands, ::vk::PipelineStageFlagBits::eColorAttachmentOutput};
@@ -117,7 +117,6 @@ void MasterSemaphore::submitQueueFence(vk::CommandBuffer& cmdbuf, vk::CommandBuf
     }
 }
 
-
 void MasterSemaphore::submitQueueTimeline(vk::CommandBuffer& cmdbuf,
                                           vk::CommandBuffer& upload_cmdbuf,
                                           vk::Semaphore signal_semaphore,
@@ -172,7 +171,7 @@ void MasterSemaphore::refresh() {
             return;
         }
     } while (!m_gpu_tick.compare_exchange_weak(this_tick, counter, std::memory_order_release,
-                                              std::memory_order_relaxed));
+                                               std::memory_order_relaxed));
 }
 
 void MasterSemaphore::wait(u64 tick) {

@@ -10,7 +10,7 @@ export namespace render::vulkan {
 class Device {
     public:
         explicit Device(vk::Instance instance, vk::PhysicalDevice physical, vk::SurfaceKHR surface);
-
+        ~Device();
         /// Returns the main graphics queue.
         [[nodiscard]] auto getGraphicsQueue() const -> vk::Queue { return m_graphics_queue; }
         [[nodiscard]] auto logical() const -> const LogicDevice& { return m_logical; }
@@ -24,7 +24,7 @@ class Device {
             }
             return false;
         }
-
+        /// Returns the VMA allocator.
         /// Returns the main present queue.
         [[nodiscard]] auto getPresentQueue() const -> vk::Queue { return m_present_queue; }
         /// Returns the main compute queue.

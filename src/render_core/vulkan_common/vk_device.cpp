@@ -65,6 +65,7 @@ Device::Device(vk::Instance instance, vk::PhysicalDevice physical, vk::SurfaceKH
         throw VulkanException(allocator_result);
     }
 }
+Device::~Device() { vmaDestroyAllocator(m_allocator); }
 
 auto Device::getSuitability(bool requires_swapchain) -> bool {
     // Assume we will be suitable

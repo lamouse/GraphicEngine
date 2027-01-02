@@ -6,13 +6,15 @@ import common.types;
 
 namespace {
 
-[[nodiscard]] auto memoryUsagePreferredVmaFlags(render::vulkan::MemoryUsage usage) -> vk::MemoryPropertyFlags {
+[[nodiscard]] auto memoryUsagePreferredVmaFlags(render::vulkan::MemoryUsage usage)
+    -> vk::MemoryPropertyFlags {
     using namespace render::vulkan;
     return usage != MemoryUsage::DeviceLocal ? vk::MemoryPropertyFlagBits::eHostVisible
                                              : vk::MemoryPropertyFlags{};
 }
-[[nodiscard]] auto memoryUsageVmaFlags(render::vulkan::MemoryUsage usage) -> VmaAllocationCreateFlags {
-     using namespace render::vulkan;
+[[nodiscard]] auto memoryUsageVmaFlags(render::vulkan::MemoryUsage usage)
+    -> VmaAllocationCreateFlags {
+    using namespace render::vulkan;
     switch (usage) {
         case MemoryUsage::Upload:
         case MemoryUsage::Stream:
@@ -27,7 +29,7 @@ namespace {
 }
 
 [[nodiscard]] auto memoryUsageVma(render::vulkan::MemoryUsage usage) -> VmaMemoryUsage {
-     using namespace render::vulkan;
+    using namespace render::vulkan;
     switch (usage) {
         case MemoryUsage::DeviceLocal:
         case MemoryUsage::Stream:
@@ -38,7 +40,7 @@ namespace {
     }
     return VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE;
 }
-}
+}  // namespace
 namespace render::vulkan {
 MemoryAllocator::MemoryAllocator(const Device& device_)
     : device{device_},
@@ -110,8 +112,8 @@ auto MemoryAllocator::createBuffer(const vk::BufferCreateInfo& ci, MemoryUsage u
     const std::span<u8> mapped_data = data ? std::span<u8>{data, ci.size} : std::span<u8>{};
     const bool is_coherent = property_flags & VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
 
-    return RAIIVKBuffer{vk::Buffer{handle}, *device.logical(), allocator, allocation, mapped_data,
-                        is_coherent};
+    return RAIIVKBuffer{vk::Buffer{handle}, *device.logical(), allocator,
+                        allocation,         mapped_data,       is_coherent};
 }
 
-}
+}  // namespace render::vulkan
