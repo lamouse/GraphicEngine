@@ -5,7 +5,6 @@ add_library(${LIB_NAME} STATIC
     render_base.cpp
     render_vulkan/render_vulkan.cpp
     render_core.cpp
-    vulkan_common/vulkan.hpp
     vulkan_common/vma.hpp
     vulkan_common/vma.cpp
     vulkan_common/vulkan_wrapper.cpp

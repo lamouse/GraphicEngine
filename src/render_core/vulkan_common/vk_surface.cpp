@@ -2,96 +2,107 @@ module;
 #ifdef __MINGW32__
 #include <x86intrin.h>
 #endif
-#include "vulkan.hpp"
+#define VK_NO_PROTOTYPES
+#ifdef _WIN32
+#define VK_USE_PLATFORM_WIN32_KHR
+#elif defined(__APPLE__)
+#define VK_USE_PLATFORM_METAL_EXT
+#elif defined(__ANDROID__)
+#define VK_USE_PLATFORM_ANDROID_KHR
+#elif defined(__HAIKU__)
+#define VK_USE_PLATFORM_XCB_KHR
+#else
+#define VK_USE_PLATFORM_XLIB_KHR
+#define VK_USE_PLATFORM_WAYLAND_KHR
+#endif
+
 #include <vulkan/vulkan.h>
+
 #include "common/log.hpp"
 module render.vulkan.common;
 
+import vulkan;
 import :surface;
 
 namespace {
 constexpr auto LOG_MODULE = common::logger::Module::RenderVulkan;
+
+auto wrapSurface(vk::Instance instance, const vk::Result result, const vk::SurfaceKHR surface,
+                 const char* error_message) -> render::vulkan::SurfaceKHR {
+    if (result != vk::Result::eSuccess) {
+        LOG_ERROR(LOG_MODULE, "{}", error_message);
+        throw render::vulkan::VulkanException(result);
+    }
+    return render::vulkan::SurfaceKHR{surface, instance};
+}
 }
 
 namespace render::vulkan {
 auto createSurface(vk::Instance instance, const core::frontend::BaseWindow::WindowSystemInfo& wsi)
     -> SurfaceKHR {
-    VkSurfaceKHR unsafe_surface = nullptr;
-
 #ifdef _WIN32
     if (wsi.type == core::frontend::WindowSystemType::Windows) {
-        HWND hWnd = static_cast<HWND>(wsi.render_surface);
-        const VkWin32SurfaceCreateInfoKHR win32_ci{
-            .sType = VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR,
+        const vk::Win32SurfaceCreateInfoKHR win32_ci{
+            .sType = vk::StructureType::eWin32SurfaceCreateInfoKHR,
             .pNext = nullptr,
-            .flags = 0,
+            .flags = {},
             .hinstance = GetModuleHandle(nullptr),
-            .hwnd = hWnd};
-        const auto vkCreateWin32SurfaceKHR = reinterpret_cast<PFN_vkCreateWin32SurfaceKHR>(
-            instance.getProcAddr("vkCreateWin32SurfaceKHR"));
-        if (!vkCreateWin32SurfaceKHR ||
-            vkCreateWin32SurfaceKHR(instance, &win32_ci, nullptr, &unsafe_surface) != VK_SUCCESS) {
-            throw std::runtime_error("Failed to create Win32Surface surface");
-        }
-        return SurfaceKHR{unsafe_surface, instance};
+            .hwnd = static_cast<HWND>(wsi.render_surface),
+        };
+        vk::SurfaceKHR surface{};
+        const vk::Result result = instance.createWin32SurfaceKHR(&win32_ci, nullptr, &surface);
+        return wrapSurface(instance, result, surface, "Failed to create Win32 surface");
     }
 #elif defined(__APPLE__)
     if (wsi.type == core::frontend::WindowSystemType::Cocoa) {
-        const VkMetalSurfaceCreateInfoEXT macos_ci = {
-            .sType = VK_STRUCTURE_TYPE_METAL_SURFACE_CREATE_INFO_EXT,
+        const vk::MetalSurfaceCreateInfoEXT macos_ci{
+            .sType = vk::StructureType::eMetalSurfaceCreateInfoEXT,
             .pNext = nullptr,
-            .pLayer = static_cast<const CAMetalLayer*>(wsi.get_surface),
+            .flags = {},
+            .pLayer = static_cast<CAMetalLayer*>(wsi.render_surface),
         };
-        auto result = vkCreateMetalSurfaceEXT(instance, &macos_ci, nullptr, &unsafe_surface);
-        if (result != VK_SUCCESS) {
-            LOG_ERROR(LOG_MODULE, "Failed to initialize Metal surface");
-            throw std::runtime_error("Failed to create Metal surface");
-        }
-        return SurfaceKHR{unsafe_surface, instance};
+        vk::SurfaceKHR surface{};
+        const vk::Result result = instance.createMetalSurfaceEXT(&macos_ci, nullptr, &surface);
+        return wrapSurface(instance, result, surface, "Failed to create Metal surface");
     }
 #elif defined(__ANDROID__)
-    if (window_info.type == Core::Frontend::WindowSystemType::Android) {
-        const VkAndroidSurfaceCreateInfoKHR android_ci{
-            VK_STRUCTURE_TYPE_ANDROID_SURFACE_CREATE_INFO_KHR, nullptr, 0,
-            reinterpret_cast<ANativeWindow*>(window_info.render_surface)};
-        const auto vkCreateAndroidSurfaceKHR = reinterpret_cast<PFN_vkCreateAndroidSurfaceKHR>(
-            dld.vkGetInstanceProcAddr(*instance, "vkCreateAndroidSurfaceKHR"));
-        if (!vkCreateAndroidSurfaceKHR ||
-            vkCreateAndroidSurfaceKHR(*instance, &android_ci, nullptr, &unsafe_surface) !=
-                VK_SUCCESS) {
-            LOG_ERROR(LOG_MODULE, "Failed to initialize Android surface");
-            throw vk::Exception(VK_ERROR_INITIALIZATION_FAILED);
-        }
+    if (wsi.type == core::frontend::WindowSystemType::Android) {
+        const vk::AndroidSurfaceCreateInfoKHR android_ci{
+            .sType = vk::StructureType::eAndroidSurfaceCreateInfoKHR,
+            .pNext = nullptr,
+            .flags = {},
+            .window = reinterpret_cast<ANativeWindow*>(wsi.render_surface),
+        };
+        vk::SurfaceKHR surface{};
+        const vk::Result result = instance.createAndroidSurfaceKHR(&android_ci, nullptr, &surface);
+        return wrapSurface(instance, result, surface, "Failed to initialize Android surface");
     }
 #else
     if (wsi.type == core::frontend::WindowSystemType::X11) {
-        const VkXlibSurfaceCreateInfoKHR xlib_ci{VK_STRUCTURE_TYPE_XLIB_SURFACE_CREATE_INFO_KHR,
-                                                 nullptr, 0,
-                                                 static_cast<Display*>(wsi.display_connection),
-                                                 reinterpret_cast<Window>(wsi.render_surface)};
-        const auto vkCreateXlibSurfaceKHR = reinterpret_cast<PFN_vkCreateXlibSurfaceKHR>(
-            instance.getProcAddr("vkCreateXlibSurfaceKHR"));
-        if (!vkCreateXlibSurfaceKHR ||
-            vkCreateXlibSurfaceKHR(instance, &xlib_ci, nullptr, &unsafe_surface) != VK_SUCCESS) {
-            LOG_ERROR(LOG_MODULE, "Failed to initialize Xlib surface");
-            throw VulkanException(vk::Result::eErrorInitializationFailed);
-        }
+        const vk::XlibSurfaceCreateInfoKHR xlib_ci{
+            .sType = vk::StructureType::eXlibSurfaceCreateInfoKHR,
+            .pNext = nullptr,
+            .flags = {},
+            .dpy = static_cast<Display*>(wsi.display_connection),
+            .window = reinterpret_cast<Window>(wsi.render_surface),
+        };
+        vk::SurfaceKHR surface{};
+        const vk::Result result = instance.createXlibSurfaceKHR(&xlib_ci, nullptr, &surface);
+        return wrapSurface(instance, result, surface, "Failed to initialize Xlib surface");
     }
     if (wsi.type == core::frontend::WindowSystemType::Wayland) {
-        const VkWaylandSurfaceCreateInfoKHR wayland_ci{
-            VK_STRUCTURE_TYPE_WAYLAND_SURFACE_CREATE_INFO_KHR, nullptr, 0,
-            static_cast<wl_display*>(wsi.display_connection),
-            static_cast<wl_surface*>(wsi.render_surface)};
-        const auto vkCreateWaylandSurfaceKHR = reinterpret_cast<PFN_vkCreateWaylandSurfaceKHR>(
-            instance.getProcAddr("vkCreateWaylandSurfaceKHR"));
-        if (!vkCreateWaylandSurfaceKHR ||
-            vkCreateWaylandSurfaceKHR(instance, &wayland_ci, nullptr, &unsafe_surface) !=
-                VK_SUCCESS) {
-            LOG_ERROR(LOG_MODULE, "Failed to initialize Wayland surface");
-            throw VulkanException(vk::Result::eErrorInitializationFailed);
-        }
+        const vk::WaylandSurfaceCreateInfoKHR wayland_ci{
+            .sType = vk::StructureType::eWaylandSurfaceCreateInfoKHR,
+            .pNext = nullptr,
+            .flags = {},
+            .display = static_cast<wl_display*>(wsi.display_connection),
+            .surface = static_cast<wl_surface*>(wsi.render_surface),
+        };
+        vk::SurfaceKHR surface{};
+        const vk::Result result = instance.createWaylandSurfaceKHR(&wayland_ci, nullptr, &surface);
+        return wrapSurface(instance, result, surface, "Failed to initialize Wayland surface");
     }
 #endif
-    return SurfaceKHR{unsafe_surface, instance};
+    return SurfaceKHR{vk::SurfaceKHR{}, instance};
 }
 }  // namespace render::vulkan

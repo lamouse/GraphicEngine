@@ -1,6 +1,5 @@
 module;
 #include "common/log.hpp"
-#include "vulkan.hpp"
 module render.vulkan.common;
 import :instance;
 namespace {
